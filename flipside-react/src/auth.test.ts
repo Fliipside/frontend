@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   confirmEmailCode,
+  findId,
   findIdErrors,
   logIn,
   loginErrors,
@@ -18,6 +19,7 @@ import {
 const valid = {
   name: "김경진",
   company: "Flipside",
+  phone: "010-1234-5678",
   email: "kj@flipside.app",
   code: "123456",
   password: "flip2026",
@@ -46,6 +48,13 @@ test("signup rejects weak passwords, mismatches, bad emails and missing consent"
       .password,
   );
   assert.ok(signupErrors({ ...valid, name: "  " }).name);
+  assert.ok(signupErrors({ ...valid, phone: "" }).phone);
+});
+test("a phone number follows the backend's rule: a mobile number, hyphens and spaces allowed", () => {
+  for (const phone of ["010-1234-5678", "01012345678", "010 1234 5678", "011-123-4567"])
+    assert.deepEqual(findIdErrors("김경진", phone), {}, phone);
+  for (const phone of ["02-123-4567", "010-123-45", "010-1234-56789", "010.1234.5678"])
+    assert.ok(findIdErrors("김경진", phone).phone, phone);
 });
 test("login needs a valid email and a password", () => {
   assert.deepEqual(loginErrors("kj@flipside.app", "x"), {});
@@ -54,11 +63,11 @@ test("login needs a valid email and a password", () => {
     "password",
   ]);
 });
-test("finding an ID needs a name and a company", () => {
-  assert.deepEqual(findIdErrors("김경진", "Flipside"), {});
+test("finding an ID needs a name and a phone number", () => {
+  assert.deepEqual(findIdErrors("김경진", "010-1234-5678"), {});
   assert.deepEqual(Object.keys(findIdErrors(" ", "")).sort(), [
-    "company",
     "name",
+    "phone",
   ]);
 });
 test("a reset checks only the email first, then the code and the new password", () => {
@@ -97,7 +106,7 @@ const me = ok({
 });
 const token = ok({ access_token: "tkn", token_type: "bearer", expires_in: 1 });
 
-test("signup sends the name as nickname with the company, and does not sign in", async () => {
+test("signup sends the name as nickname and name, the phone as digits, and does not sign in", async () => {
   const sent = fakeBackend({ "/auth/signup": me });
   assert.equal(
     await signUp({ ...valid, name: " 김경진 ", company: " Flipside " }),
@@ -110,6 +119,8 @@ test("signup sends the name as nickname with the company, and does not sign in",
         email: "kj@flipside.app",
         password: "flip2026",
         nickname: "김경진",
+        name: "김경진",
+        phone: "01012345678",
         company: "Flipside",
       },
       auth: undefined,
@@ -126,6 +137,29 @@ test("signup sends the name as nickname with the company, and does not sign in",
   const failed = await signUp(valid);
   assert.equal(failed?.code, "EMAIL_ALREADY_EXISTS");
   assert.equal(failed?.message, "이미 사용 중인 이메일입니다.");
+});
+test("find-ID sends the name and the phone digits, and answers the masked emails or the server's message", async () => {
+  const sent = fakeBackend({
+    "/auth/find-id": ok({ emails: ["kj********@flipside.app"] }),
+  });
+  assert.deepEqual(await findId(" 김경진 ", "010 1234-5678"), [
+    "kj********@flipside.app",
+  ]);
+  assert.deepEqual(sent[0].body, { name: "김경진", phone: "01012345678" });
+  fakeBackend({
+    "/auth/find-id": {
+      success: false,
+      code: "ACCOUNT_NOT_FOUND",
+      message: "일치하는 회원 정보가 없습니다.",
+      data: null,
+    },
+  });
+  assert.equal(
+    await findId("김경진", "01012345678"),
+    "일치하는 회원 정보가 없습니다.",
+  );
+  fakeBackend({});
+  assert.match((await findId("김경진", "01012345678")) as string, /서버에 연결/);
 });
 test("mail codes go to the verification and reset APIs, and failures show the server's message", async () => {
   const sent = fakeBackend({

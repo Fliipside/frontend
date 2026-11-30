@@ -79,6 +79,7 @@
 .auth-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start; /* an error under one field must not stretch its neighbour */
   gap: 12px;
 }
 .auth-field {
@@ -275,4 +276,39 @@
 .auth-done .btn {
   width: 100%;
   justify-content: center;
+}
+/* Find-ID result: the masked emails in place of the form. */
+.auth-found {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid #d7e2f0;
+  border-radius: 12px;
+  background: #fff;
+}
+.auth-found p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3d516e;
+}
+.auth-found ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-found li {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #f1f5fb;
+  font-size: 16px;
+  font-weight: 650;
+  color: #14365f;
+  overflow-wrap: anywhere;
+}
+.auth-found small {
+  font-size: 12px;
+  color: #6b7c93;
 }
