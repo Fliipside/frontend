@@ -20,7 +20,9 @@ npm run dev -- --port 5174
 
 `develop`에서는 ARM64 이미지를 빌드하고 그 이미지가 화면과 지도 데이터를 내주는지까지만 확인하며, 아무것도 게시하지 않습니다. `main`에 합쳐지면 같은 확인을 거친 뒤 이미지를 Docker Hub 비공개 저장소에 `yjs0120/spring-boot-app:flipside-frontend`로 올리고, 서버에 SSH로 접속해 새 이미지로 교체합니다. 앞 단계가 실패하면 뒤 단계는 실행되지 않습니다. `flipside-frontend` 태그 하나만 매번 덮어써 최신 버전만 남깁니다.
 
-저장소 시크릿 (Settings → Secrets and variables → Actions): `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (backend 저장소와 같은 값).
+저장소 시크릿 (Settings → Secrets and variables → Actions): `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (backend 저장소와 같은 값).
+
+`SSH_KNOWN_HOSTS`는 서버의 **공개** 호스트 키(`known_hosts` 형식 한 줄 이상)입니다. 배포는 이 키와 일치하는 서버에만 접속하고, 비어 있으면 접속하기 전에 실패합니다. 값은 `ssh-keyscan -t ed25519 <SSH_HOST>`의 출력이며, `<SSH_HOST>`는 시크릿 `SSH_HOST`와 같은 형식(IP면 IP, 도메인이면 도메인)으로 씁니다. 넣기 전에 서버에서 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`로 본 지문과, 받은 줄을 `ssh-keygen -lf -`에 넣어 본 지문이 같은지 확인합니다. 서버의 개인 키(`.pub`이 없는 파일)는 어디에도 올리지 않습니다. 서버를 다시 만들어 호스트 키가 바뀌면 이 값도 바꿔야 합니다.
 
 ### 서버 실행
 
