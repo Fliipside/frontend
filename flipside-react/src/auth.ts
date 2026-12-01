@@ -1,5 +1,6 @@
 export type User = { name: string; email: string; company: string };
 export type SignupForm = User & {
+  phone: string;
   // The 6-digit number mailed to prove the email (signup) or to allow a new password (reset).
   code: string;
   password: string;
@@ -16,6 +17,13 @@ export const demoUser: User = {
   company: "Flipside 영업팀",
 };
 
+// The backend's rule: a mobile number, with or without hyphens or spaces (010-1234-5678).
+const phoneDigits = (phone: string) => phone.replace(/[\s-]/g, "");
+const phoneError = (phone: string) =>
+  /^01\d{8,9}$/.test(phoneDigits(phone))
+    ? ""
+    : "010-1234-5678 형식으로 입력해주세요.";
+
 export function loginErrors(email: string, password: string) {
   const errors: Errors<{ email: string; password: string }> = {};
   if (!emailOk(email)) errors.email = "이메일 형식을 확인해주세요.";
@@ -26,6 +34,7 @@ export function signupErrors(f: SignupForm) {
   const errors: Errors<SignupForm> = {};
   if (!f.name.trim()) errors.name = "이름을 입력해주세요.";
   if (!f.company.trim()) errors.company = "회사 또는 팀 이름을 입력해주세요.";
+  if (phoneError(f.phone)) errors.phone = phoneError(f.phone);
   if (!emailOk(f.email)) errors.email = "이메일 형식을 확인해주세요.";
   if (!f.agree)
     errors.agree = "개인정보 수집·이용에 동의해야 가입할 수 있어요.";
@@ -46,11 +55,10 @@ function passwordErrors(f: SignupForm) {
 export const codeError = (code: string) =>
   /^\d{6}$/.test(code.trim()) ? "" : "메일로 받은 숫자 6자리를 입력해주세요.";
 
-export function findIdErrors(name: string, company: string) {
-  const errors: Errors<{ name: string; company: string }> = {};
-  if (!name.trim()) errors.name = "이름을 입력해주세요.";
-  if (!company.trim())
-    errors.company = "가입할 때 적은 회사 또는 팀 이름을 입력해주세요.";
+export function findIdErrors(name: string, phone: string) {
+  const errors: Errors<{ name: string; phone: string }> = {};
+  if (!name.trim()) errors.name = "가입할 때 적은 이름을 입력해주세요.";
+  if (phoneError(phone)) errors.phone = phoneError(phone);
   return errors;
 }
 // Before the code is sent only the email is checked; after that, the code and the new password too.
@@ -129,7 +137,10 @@ export async function signUp(form: SignupForm) {
   const signup = await call<ApiUser>("/auth/signup", {
     email: form.email.trim(),
     password: form.password,
+    // One name field fills both: the nickname is shown in the app, the name is matched by find-ID.
     nickname: form.name.trim(),
+    name: form.name.trim(),
+    phone: phoneDigits(form.phone),
     company: form.company.trim(),
   });
   return signup.success ? null : signup;
@@ -170,9 +181,17 @@ export async function sessionRejected() {
     !me.success && (me.code === "UNAUTHORIZED" || me.code === "INACTIVE_USER")
   );
 }
-// shortcut: the backend has no find-ID API yet; connect it here to resolve the masked email.
-export async function findId(_name: string, _company: string): Promise<string> {
-  return "아이디 찾기는 서버 연결 후 열려요. 지금은 데모 계정으로 둘러보세요.";
+// Resolves the masked email of every matching account (the full address is mailed to each),
+// or the message to show when it failed: no match, too many tries, or no server.
+export async function findId(
+  name: string,
+  phone: string,
+): Promise<string[] | string> {
+  const found = await call<{ emails: string[] }>("/auth/find-id", {
+    name: name.trim(),
+    phone: phoneDigits(phone),
+  });
+  return found.success ? found.data.emails : found.message;
 }
 
 const read = <T>(key: string, fallback: T): T => {
