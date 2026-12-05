@@ -37,6 +37,8 @@ const pages = [
   "calendar",
   "meeting",
   "settings",
+  // The meeting join page, which opens without signing in.
+  "join",
 ];
 const getPage = () =>
   pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
@@ -75,8 +77,8 @@ export function Provider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => notify(""), 4000);
     return () => clearTimeout(t);
   }, [toast]);
-  // shortcut: an expired token is only noticed on page load, because no other screen calls the API yet;
-  // when one does, send its 401 answers here too.
+  // shortcut: an expired token is noticed on page load and by the meeting page's call-room request;
+  // when other screens call the API, send their 401 answers here too.
   useEffect(() => {
     sessionRejected().then((rejected) => {
       if (!rejected) return;
