@@ -28,7 +28,7 @@ npm run dev -- --port 5174
 
 이미지([flipside-react/Dockerfile](flipside-react/Dockerfile))는 앱을 빌드해 nginx로 정적 파일을 내줍니다. 서버에서는 backend compose(`~/flipside`)와 따로, [deploy/docker-compose.yml](deploy/docker-compose.yml)로 `127.0.0.1:3000`에 띄웁니다. 배포 작업이 이 파일을 `~/flipside-frontend/`로 복사하고 `docker compose pull`, `up -d`를 한 뒤 `127.0.0.1:3000`이 응답하는지 확인합니다. 서버에 미리 해 둘 일은 없습니다.
 
-서버의 Nginx(80)가 `/api/`와 `/health`는 backend(8000)로, 나머지는 이 컨테이너(3000)로 넘깁니다. 화면과 API가 같은 주소라 CORS 설정이 필요 없고, 앱은 `/api/v1/...` 상대 경로로 호출합니다.
+주소는 `https://www.flipside.o-r.kr`입니다. 서버의 Nginx가 443에서 HTTPS를 처리하고(80은 https로 이동), `/api/`와 `/health`는 backend(8000)로, 나머지는 이 컨테이너(3000)로 넘깁니다. 화면과 API가 같은 주소라 CORS 설정이 필요 없고, 앱은 `/api/v1/...` 상대 경로로 호출합니다. Nginx 설정은 backend 저장소의 `deploy/nginx/flipside.conf`에 있습니다.
 
 ```bash
 cd ~/flipside-frontend

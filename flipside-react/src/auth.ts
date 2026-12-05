@@ -194,6 +194,65 @@ export async function findId(
   return found.success ? found.data.emails : found.message;
 }
 
+// A pass into one call room: where to connect and with what. It expires in 10 minutes and is never stored.
+type Pass = { url: string; token: string };
+export type Meeting = Pass & { invite_code: string; invite_expires_in: number };
+
+// Invite codes are 8 characters without the look-alikes 0, O, 1, I and L; people may type them
+// in lowercase or with spaces and hyphens, which the server also forgives.
+export const normalizeInviteCode = (raw: string) =>
+  raw.replace(/[\s-]/g, "").toUpperCase();
+export const inviteCodeError = (raw: string) =>
+  /^[2-9A-HJKMNP-Z]{8}$/.test(normalizeInviteCode(raw))
+    ? ""
+    : "초대코드 8자리를 확인해주세요.";
+
+// Only a signed-in account can open a meeting; the answer carries the host's pass and the invite code.
+export async function createMeeting() {
+  const token = read<string | null>(TOKEN, null);
+  if (!token)
+    return {
+      success: false as const,
+      code: "DEMO",
+      message: "미팅은 로그인한 계정으로 만들 수 있어요.",
+    };
+  return call<Meeting>("/livekit/meetings", {}, token);
+}
+// A signed-in member joins under their own name; a guest must give one.
+export function joinMeeting(code: string, name?: string) {
+  const token = read<string | null>(TOKEN, null);
+  return call<Pass>(
+    "/livekit/meetings/join",
+    { invite_code: normalizeInviteCode(code), ...(name ? { name: name.trim() } : {}) },
+    token ?? undefined,
+  );
+}
+// A guest who signs in from the join page comes back to the meeting page's invite-code popup
+// with the code they typed; this tab remembers it until the meeting page takes it.
+const JOIN_AFTER_LOGIN = "flipside-join-after-login";
+export function rememberJoinAfterLogin(code: string) {
+  try {
+    sessionStorage.setItem(JOIN_AFTER_LOGIN, normalizeInviteCode(code));
+  } catch {
+    // Storage blocked: after signing in the member opens the popup by hand.
+  }
+}
+// Reading leaves the note in place (React may render twice); forgetJoinAfterLogin removes it.
+export function joinAfterLogin() {
+  try {
+    return sessionStorage.getItem(JOIN_AFTER_LOGIN);
+  } catch {
+    return null;
+  }
+}
+export function forgetJoinAfterLogin() {
+  try {
+    sessionStorage.removeItem(JOIN_AFTER_LOGIN);
+  } catch {
+    // Nothing was stored.
+  }
+}
+
 const read = <T>(key: string, fallback: T): T => {
   try {
     return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
