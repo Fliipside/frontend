@@ -47,7 +47,7 @@ const empty: SignupForm = {
 };
 
 // `children` sit to the right of the input: the "send code" and "confirm" buttons.
-function Field({
+export function Field({
   id,
   label,
   error,
@@ -76,6 +76,37 @@ function Field({
         </small>
       )}
     </div>
+  );
+}
+// The blue panel beside the login and meeting-join forms.
+export function AuthBrand() {
+  return (
+    <aside className="auth-brand">
+      <span className="brand-image">
+        <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
+      </span>
+      <div className="auth-copy">
+        <h2>
+          대화를 기억하고,
+          <br />
+          관계의 다음을 연결해요
+        </h2>
+        <ul>
+          <li>
+            <AudioLines size={17} />
+            미팅·통화를 녹음하면 요구사항과 약속을 정리해요
+          </li>
+          <li>
+            <Sparkles size={17} />
+            근거가 있는 다음 행동을 알맞은 때에 추천해요
+          </li>
+          <li>
+            <Network size={17} />
+            누구를 통해 고객에게 닿을지 관계도로 보여줘요
+          </li>
+        </ul>
+      </div>
+    </aside>
   );
 }
 export default function AuthPage() {
@@ -230,32 +261,7 @@ export default function AuthPage() {
           </div>
         </dialog>
       )}
-      <aside className="auth-brand">
-        <span className="brand-image">
-          <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
-        </span>
-        <div className="auth-copy">
-          <h2>
-            대화를 기억하고,
-            <br />
-            관계의 다음을 연결해요
-          </h2>
-          <ul>
-            <li>
-              <AudioLines size={17} />
-              미팅·통화를 녹음하면 요구사항과 약속을 정리해요
-            </li>
-            <li>
-              <Sparkles size={17} />
-              근거가 있는 다음 행동을 알맞은 때에 추천해요
-            </li>
-            <li>
-              <Network size={17} />
-              누구를 통해 고객에게 닿을지 관계도로 보여줘요
-            </li>
-          </ul>
-        </div>
-      </aside>
+      <AuthBrand />
       <main className="auth-main">
         <form className="auth-card" onSubmit={submit} noValidate>
           <h1>{copy[mode][0]}</h1>

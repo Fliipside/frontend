@@ -4,6 +4,13 @@ import {
   confirmEmailCode,
   findId,
   findIdErrors,
+  forgetJoinAfterLogin,
+  joinAfterLogin,
+  rememberJoinAfterLogin,
+  createMeeting,
+  inviteCodeError,
+  joinMeeting,
+  normalizeInviteCode,
   logIn,
   loginErrors,
   requestEmailCode,
@@ -246,4 +253,60 @@ test("a saved token is rejected only when the server says so", async () => {
   assert.equal(await sessionRejected(), true, "expired token");
   saveSession(null);
   assert.equal(saved.size, 0, "signing out forgets the token");
+});
+test("an invite code is 8 characters without look-alikes, typed in any case with spaces or hyphens", () => {
+  assert.equal(normalizeInviteCode(" abcd-efgh "), "ABCDEFGH");
+  assert.equal(normalizeInviteCode("ab cd ef gh"), "ABCDEFGH");
+  for (const ok of ["ABCDEFGH", "abcd-efgh", "2345 6789", "XYZW-RSTU"]) assert.equal(inviteCodeError(ok), "", ok);
+  for (const bad of ["", "ABCDEFG", "ABCDEFGHJ", "ABCDEFG0", "ABCDEFGI", "ABCDEFGL", "ABCDEFGO", "ABCD_EFG"])
+    assert.ok(inviteCodeError(bad), bad);
+});
+test("only a signed-in account can open a meeting; it asks with its token", async () => {
+  const saved = new Map<string, string>();
+  globalThis.localStorage = {
+    getItem: (k: string) => saved.get(k) ?? null,
+    setItem: (k: string, v: string) => void saved.set(k, v),
+    removeItem: (k: string) => void saved.delete(k),
+  } as Storage;
+  const meeting = { url: "wss://lk", token: "host", invite_code: "ABCDEFGH", invite_expires_in: 86400 };
+  const sent = fakeBackend({ "/livekit/meetings": ok(meeting) });
+  const demo = await createMeeting();
+  assert.equal(demo.success, false);
+  assert.equal(sent.length, 0, "no login token: the server is not called");
+  saved.set("flipside-token", JSON.stringify("tkn"));
+  const made = await createMeeting();
+  assert.ok(made.success && made.data.invite_code === "ABCDEFGH");
+  assert.deepEqual(sent, [{ path: "/livekit/meetings", body: {}, auth: "Bearer tkn" }]);
+});
+test("a guest joins with the code and a name and no token; a member with the code and their token", async () => {
+  const saved = new Map<string, string>();
+  globalThis.localStorage = {
+    getItem: (k: string) => saved.get(k) ?? null,
+    setItem: (k: string, v: string) => void saved.set(k, v),
+    removeItem: (k: string) => void saved.delete(k),
+  } as Storage;
+  const sent = fakeBackend({ "/livekit/meetings/join": ok({ url: "wss://lk", token: "t" }) });
+  await joinMeeting("abcd-efgh", " 김민준 ");
+  saved.set("flipside-token", JSON.stringify("tkn"));
+  await joinMeeting("ABCDEFGH");
+  assert.deepEqual(sent, [
+    { path: "/livekit/meetings/join", body: { invite_code: "ABCDEFGH", name: "김민준" }, auth: undefined },
+    { path: "/livekit/meetings/join", body: { invite_code: "ABCDEFGH" }, auth: "Bearer tkn" },
+  ]);
+});
+test("signing in from the join page leaves the typed code for the meeting page's popup", () => {
+  const saved = new Map<string, string>();
+  globalThis.sessionStorage = {
+    getItem: (k: string) => saved.get(k) ?? null,
+    setItem: (k: string, v: string) => void saved.set(k, v),
+    removeItem: (k: string) => void saved.delete(k),
+  } as Storage;
+  assert.equal(joinAfterLogin(), null, "nothing remembered: no popup");
+  rememberJoinAfterLogin(" abcd-efgh ");
+  assert.equal(joinAfterLogin(), "ABCDEFGH");
+  assert.equal(joinAfterLogin(), "ABCDEFGH", "reading twice (React may render twice) keeps it");
+  forgetJoinAfterLogin();
+  assert.equal(joinAfterLogin(), null);
+  rememberJoinAfterLogin("");
+  assert.equal(joinAfterLogin(), "", "no code typed still opens the popup, empty");
 });
