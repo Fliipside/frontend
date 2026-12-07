@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -24,6 +25,7 @@ import {
   Square,
   ShieldCheck,
   AudioLines,
+  Pencil,
 } from "lucide-react";
 import { useStore } from "./store";
 import {
@@ -35,17 +37,28 @@ import {
   newRecord,
   uid,
   validateMeeting,
-  importCustomers,
-  importSamples,
   decisions,
   type RecordItem,
   type Scope,
   type Meeting,
   type Fields,
+  type Customer,
 } from "./model";
 import { Badge, Company, Timeline, Empty, Wave, Avatar } from "./ui";
 import { ClockPanel } from "./pages";
 import CardPhoto from "./CardPhoto";
+import CustomerImport from "./CustomerImport";
+import { seedCustomers } from "./seed";
+import {
+  addDeal,
+  createCustomer,
+  dealFromServer,
+  deleteCustomer,
+  fromServer,
+  listDeals,
+  outcomeCode,
+  updateCustomer,
+} from "./customerApi";
 const titles: Record<string, string> = {
   customer: "고객 관계 기억",
   "customer-add": "새 고객 등록",
@@ -479,6 +492,8 @@ function Content() {
 function CustomerDetail({ id }: { id: string }) {
   const { s, modal, open } = useStore();
   const [tab, setTab] = useState(modal?.tab || "memory");
+  // 기본 정보 being edited: its own 취소/저장 replace the footer below.
+  const [editing, setEditing] = useState(false);
   const c = s.customers.find((c) => c.id === id)!;
   const r = latest(s, id);
   return (
@@ -490,6 +505,7 @@ function CustomerDetail({ id }: { id: string }) {
       <div className="detail-tabs">
         {[
           ["memory", "관계 기억"],
+          ["info", "기본 정보"],
           ["timeline", "관계 타임라인"],
           ["history", "수주·실패 이력"],
           ["address", "명함"],
@@ -497,7 +513,10 @@ function CustomerDetail({ id }: { id: string }) {
           <button
             className={tab === key ? "active" : ""}
             key={key}
-            onClick={() => setTab(key)}
+            onClick={() => {
+              setTab(key);
+              setEditing(false);
+            }}
           >
             {label}
           </button>
@@ -528,6 +547,8 @@ function CustomerDetail({ id }: { id: string }) {
         ) : (
           <Empty>현재 보기에서 확인할 대화가 없어요.</Empty>
         )
+      ) : tab === "info" ? (
+        <CustomerInfo c={c} editing={editing} setEditing={setEditing} />
       ) : tab === "timeline" ? (
         <Timeline customer={id} />
       ) : tab === "address" ? (
@@ -543,7 +564,7 @@ function CustomerDetail({ id }: { id: string }) {
           )}
         </>
       )}
-      {tab !== "address" && (
+      {tab !== "address" && !editing && (
         <>
           <div className="dialog-footer">
             <button className="btn" onClick={() => open("handover", id)}>
@@ -560,11 +581,189 @@ function CustomerDetail({ id }: { id: string }) {
     </>
   );
 }
+// The 기본 정보 tab: contact details and imported columns, editable with the pencil
+// (in "내 보기" only, like the other edits here), since phone numbers and emails change.
+function CustomerInfo({
+  c,
+  editing,
+  setEditing,
+}: {
+  c: Customer;
+  editing: boolean;
+  setEditing: (on: boolean) => void;
+}) {
+  const { s, update, notify, close, member } = useStore();
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<{ phone?: string; email?: string }>({});
+  const extra = Object.entries(c.extra ?? {});
+  const rows: [string, string, string | undefined][] = [
+    ["industry", "업종", c.industry],
+    ["role", "소속 · 직함", c.role === "-" ? "" : c.role],
+    ["phone", "연락처", c.phone],
+    ["email", "이메일", c.email],
+  ];
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const get = (name: string) => String(f.get(name) ?? "").trim();
+    const found = {
+      phone: /^[0-9+\-\s()]*$/.test(get("phone")) ? undefined : "숫자와 - 만 입력해주세요.",
+      email:
+        !get("email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get("email"))
+          ? undefined
+          : "이메일 형식을 확인해주세요.",
+    };
+    setErrors(found);
+    if (found.phone || found.email) return;
+    const next = {
+      industry: get("industry") || "미분류",
+      role: get("role") || "-",
+      phone: get("phone"),
+      email: get("email"),
+      extra: Object.fromEntries(extra.map(([k], i) => [k, get(`extra-${i}`)])),
+    };
+    let saved: Partial<Customer> = next;
+    // A member's change goes to their account first; the screen shows what the server kept.
+    // "소속 · 직함" is one field here, saved as the department.
+    if (member) {
+      setSaving(true);
+      const r = await updateCustomer(c.id, {
+        industry: next.industry === "미분류" ? null : next.industry,
+        department: next.role === "-" ? null : next.role,
+        title: null,
+        phone: next.phone || null,
+        email: next.email || null,
+        extra: next.extra,
+      });
+      setSaving(false);
+      if (!r.success) return notify(r.message);
+      saved = fromServer(r.data);
+    }
+    update((st) => ({
+      ...st,
+      customers: st.customers.map((x) => (x.id === c.id ? { ...x, ...saved } : x)),
+    }));
+    setEditing(false);
+    notify("기본 정보를 저장했어요.");
+  }
+  async function remove() {
+    if (!confirm(`${c.name} · ${c.person} 고객을 삭제할까요? 거래 이력도 함께 삭제돼요.`)) return;
+    if (member) {
+      const r = await deleteCustomer(c.id);
+      if (!r.success) return notify(r.message);
+    }
+    update((st) => ({
+      ...st,
+      customers: st.customers.filter((x) => x.id !== c.id),
+      history: st.history.filter((h) => h.customer !== c.id),
+      records: st.records.filter((x) => x.customer !== c.id),
+      meetings: st.meetings.filter((m) => m.customer !== c.id),
+    }));
+    close();
+    notify("고객을 삭제했어요.");
+  }
+  if (editing)
+    return (
+      <form className="info-edit" onSubmit={save} noValidate>
+        {rows.map(([name, label, value]) => (
+          <Field label={label} key={name}>
+            <input
+              name={name}
+              defaultValue={value ?? ""}
+              maxLength={name === "email" ? 320 : 100}
+              type={name === "email" ? "email" : name === "phone" ? "tel" : "text"}
+              aria-invalid={!!errors[name as "phone" | "email"]}
+            />
+            {errors[name as "phone" | "email"] && (
+              <small className="form-error">{errors[name as "phone" | "email"]}</small>
+            )}
+          </Field>
+        ))}
+        {extra.length > 0 && <p className="info-list-title">가져온 추가 정보</p>}
+        {extra.map(([k, v], i) => (
+          <Field label={k} key={k}>
+            <input name={`extra-${i}`} defaultValue={v} maxLength={500} />
+          </Field>
+        ))}
+        <div className="dialog-footer">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setErrors({});
+              setEditing(false);
+            }}
+          >
+            취소
+          </button>
+          <button className="btn primary" disabled={saving}>
+            저장
+          </button>
+        </div>
+      </form>
+    );
+  return (
+    <div className="info-view">
+      {s.viewer === "me" && (
+        <button
+          className="icon-button info-edit-button"
+          aria-label="기본 정보 수정"
+          title="수정"
+          onClick={() => setEditing(true)}
+        >
+          <Pencil size={16} />
+        </button>
+      )}
+      <dl className="info-list">
+        {rows.map(([name, label, value]) => (
+          <Fragment key={name}>
+            <dt>{label}</dt>
+            <dd>{value || "—"}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      {extra.length > 0 && (
+        <>
+          <p className="info-list-title">가져온 추가 정보</p>
+          <dl className="info-list">
+            {extra.map(([k, v]) => (
+              <Fragment key={k}>
+                <dt>{k}</dt>
+                <dd>{v || "—"}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </>
+      )}
+      {s.viewer === "me" && (
+        <button className="text-button danger-text info-delete" onClick={remove}>
+          고객 삭제
+        </button>
+      )}
+    </div>
+  );
+}
+
 function PlusIcon() {
   return <span style={{ fontSize: 19, lineHeight: 1 }}>+</span>;
 }
 function HistoryList({ id }: { id: string }) {
-  const { s } = useStore();
+  const { s, member, update } = useStore();
+  // A member's deals live on the server; fetch this customer's each time the tab opens.
+  useEffect(() => {
+    if (!member) return;
+    let current = true;
+    listDeals(id).then((r) => {
+      if (!current || !r.success) return;
+      update((st) => ({
+        ...st,
+        history: [...st.history.filter((h) => h.customer !== id), ...r.data.deals.map(dealFromServer)],
+      }));
+    });
+    return () => {
+      current = false;
+    };
+  }, [id, member]);
   const entries = visibleHistory(s, id);
   return (
     <div className="history-list">
@@ -737,7 +936,7 @@ function Analysis({ id }: { id: string }) {
 }
 function RecordForm() {
   const { s, update, open, notify } = useStore();
-  const [customer, setCustomer] = useState(s.customers[0].id),
+  const [customer, setCustomer] = useState(s.customers[0]?.id ?? ""),
     [scenario, setScenario] = useState("budget"),
     [scope, setScope] = useState<Scope>(s.team ? "team" : "private"),
     [running, setRunning] = useState(false),
@@ -757,6 +956,7 @@ function RecordForm() {
     open("analysis", r.id);
     notify("분석 완료 · 관계 기억과 다음 행동에 반영했어요.");
   };
+  if (!s.customers.length) return <Empty>먼저 고객을 등록하거나 가져와주세요.</Empty>;
   return (
     <>
       <p className="dialog-description">
@@ -813,7 +1013,8 @@ function RecordForm() {
 function UploadForm() {
   const { s, update, open, notify } = useStore();
   const [file, setFile] = useState<File | null>(null),
-    [customer, setCustomer] = useState(s.customers[0].id);
+    [customer, setCustomer] = useState(s.customers[0]?.id ?? "");
+  if (!s.customers.length) return <Empty>먼저 고객을 등록하거나 가져와주세요.</Empty>;
   if (s.viewer === "team")
     return <Empty>내 보기로 전환하면 통화를 가져올 수 있어요.</Empty>;
   function submit(sample = false) {
@@ -1013,16 +1214,34 @@ function MeetingForm() {
   );
 }
 function AddCustomer() {
-  const { s, update, open, notify } = useStore();
-  function save(e: FormEvent<HTMLFormElement>) {
+  const { update, open, notify, member } = useStore();
+  const [saving, setSaving] = useState(false);
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name")).trim(),
       person = String(f.get("person")).trim(),
       role = String(f.get("role")).trim();
     if (!name || !person || !role) return;
+    // A member's customer is saved to their account; "소속 및 직함" is one field, kept as the department.
+    if (member) {
+      setSaving(true);
+      const r = await createCustomer({
+        company_name: name,
+        name: person,
+        department: role,
+        industry: String(f.get("industry") || "") || null,
+      });
+      setSaving(false);
+      if (!r.success) return notify(r.message);
+      const created = fromServer(r.data);
+      update((s) => ({ ...s, customers: [...s.customers, created] }));
+      notify("새 고객을 등록했어요.");
+      return open("customer", created.id);
+    }
     const c = {
-      ...s.customers[0],
+      // The fields the form does not ask for start from an example customer's shape.
+      ...seedCustomers[0],
       id: uid(),
       name,
       person,
@@ -1071,18 +1290,23 @@ function AddCustomer() {
           <option>기타</option>
         </select>
       </Field>
-      <Field label="명함 주소 (선택)">
-        <input
-          name="address"
-          maxLength={200}
-          placeholder="시·도, 시·군·구, 읍·면·동을 포함한 주소"
-        />
-      </Field>
-      <p className="muted">
-        등록 후 고객 상세의 ‘명함’에서 명함 사진을 올릴 수 있어요.
-      </p>
+      {/* shortcut: the backend keeps no card address yet, so members are not asked for one. */}
+      {!member && (
+        <>
+          <Field label="명함 주소 (선택)">
+            <input
+              name="address"
+              maxLength={200}
+              placeholder="시·도, 시·군·구, 읍·면·동을 포함한 주소"
+            />
+          </Field>
+          <p className="muted">
+            등록 후 고객 상세의 ‘명함’에서 명함 사진을 올릴 수 있어요.
+          </p>
+        </>
+      )}
       <div className="dialog-footer">
-        <button className="btn primary">
+        <button className="btn primary" disabled={saving}>
           고객 등록
           <PlusIcon />
         </button>
@@ -1090,92 +1314,36 @@ function AddCustomer() {
     </form>
   );
 }
+// The import itself lives in CustomerImport.tsx; this keeps the dialog's content switch unchanged.
 function ImportPanel() {
-  const { s, update, notify, go } = useStore();
-  const [file, setFile] = useState<File | null>(null);
-  const submit = (sample: boolean) => {
-    if (!sample && (!file || !/\.(csv|xlsx|xls)$/i.test(file.name))) {
-      notify("CSV 또는 엑셀 파일을 선택해주세요.");
-      return;
-    }
-    const next = importCustomers(s);
-    update(() => next);
-    notify(
-      `${next.customers.length - s.customers.length}개 고객과 거래 이력을 가져왔어요. 중복 항목은 제외했어요.`,
-    );
-    go("customers");
-  };
-  return (
-    <>
-      <p className="dialog-description">
-        CSV·엑셀 가져오기 시연입니다.
-        <br />
-        선택한 파일은 분석하지 않으며 아래 샘플 2행을 가져옵니다.
-      </p>
-      <label className="dropzone">
-        <FileText size={28} />
-        <b>{file?.name || "고객 목록 파일 선택"}</b>
-        <span>CSV, XLSX, XLS</span>
-        <input
-          type="file"
-          accept=".csv,.xlsx,.xls"
-          onChange={(e) => setFile(e.target.files?.[0] || null)}
-        />
-      </label>
-      <div className="table-wrap import-table">
-        <table>
-          <thead>
-            <tr>
-              <th>고객 / 담당자</th>
-              <th>결과</th>
-              <th>금액</th>
-            </tr>
-          </thead>
-          <tbody>
-            {importSamples.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <b>{c.name}</b>
-                  <small>{c.person}</small>
-                </td>
-                <td>
-                  <Badge tone={c.outcome === "수주" ? "green" : "orange"}>
-                    {c.outcome}
-                  </Badge>
-                </td>
-                <td>{c.amount.toLocaleString()}만 원</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="info-note">
-        고객사 → 회사 · 담당자 → 연락처
-        <br />
-        결과·금액·사유 → 거래 이력 · 팀 공유로 저장
-      </div>
-      <div className="dialog-footer">
-        <button className="btn" onClick={() => submit(true)}>
-          샘플 2행 가져오기
-        </button>
-        <button className="btn primary" onClick={() => submit(false)}>
-          선택 파일로 샘플 시연
-        </button>
-      </div>
-    </>
-  );
+  return <CustomerImport />;
 }
 function HistoryForm({ id }: { id: string }) {
-  const { s, update, open, notify } = useStore();
+  const { s, update, open, notify, member } = useStore();
+  const [saving, setSaving] = useState(false);
   if (s.viewer === "team")
     return <Empty>내 보기에서 거래 이력을 추가할 수 있어요.</Empty>;
-  function save(e: FormEvent<HTMLFormElement>) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const amount = Number(f.get("amount")),
       note = String(f.get("note")).trim();
     if (!note || !Number.isFinite(amount) || amount < 0 || amount > 100000000)
       return;
+    // A member's deal is saved to their account (amount in won there, 만원 here).
+    if (member) {
+      setSaving(true);
+      const r = await addDeal(id, {
+        outcome: outcomeCode(String(f.get("outcome"))),
+        amount: Math.round(amount * 10000),
+        reason: note,
+      });
+      setSaving(false);
+      if (!r.success) return notify(r.message);
+      update((st) => ({ ...st, history: [dealFromServer(r.data), ...st.history] }));
+      notify("거래 이력을 저장했어요.");
+      return open("customer", id, "history");
+    }
     update((s) => ({
       ...s,
       history: [
@@ -1226,11 +1394,14 @@ function HistoryForm({ id }: { id: string }) {
           placeholder="예: ERP 연동 지원과 단계별 도입안이 선정 이유"
         />
       </Field>
-      <Field label="공유 범위">
-        <ScopeSelect />
-      </Field>
+      {/* shortcut: a member's deals are "나만 보기" until team sharing exists. */}
+      {!member && (
+        <Field label="공유 범위">
+          <ScopeSelect />
+        </Field>
+      )}
       <div className="dialog-footer">
-        <button className="btn primary">
+        <button className="btn primary" disabled={saving}>
           거래 이력 저장
           <Check size={15} />
         </button>

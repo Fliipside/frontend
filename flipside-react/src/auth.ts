@@ -71,7 +71,7 @@ export function resetErrors(f: SignupForm, sent: boolean) {
 }
 
 // Every backend answer, success or failure, has this shape; `message` is Korean and safe to show.
-type Reply<T> =
+export type Reply<T> =
   | { success: true; data: T }
   | { success: false; code: string; message: string };
 // `company` is missing while the server still runs a backend from before that field existed.
@@ -79,14 +79,16 @@ type ApiUser = { id: string; email: string; nickname: string; company?: string }
 const TOKEN = "flipside-token";
 
 // The path is relative on purpose: Nginx (production) and the Vite proxy (dev) forward /api to the backend.
-async function call<T>(
+export async function call<T>(
   path: string,
   body?: unknown,
   token?: string,
+  // GET without a body and POST with one, unless said otherwise (PATCH, DELETE).
+  method = body ? "POST" : "GET",
 ): Promise<Reply<T>> {
   try {
     const res = await fetch(`/api/v1${path}`, {
-      method: body ? "POST" : "GET",
+      method,
       headers: {
         ...(body ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -261,6 +263,8 @@ const read = <T>(key: string, fallback: T): T => {
   }
 };
 export const loadSession = () => read<User | null>("flipside-session", null);
+// The login token of a real account; a demo session has none, which is how the app tells them apart.
+export const authToken = () => read<string | null>(TOKEN, null);
 export function saveSession(user: User | null) {
   try {
     if (user) localStorage.setItem("flipside-session", JSON.stringify(user));

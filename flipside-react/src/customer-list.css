@@ -1,0 +1,74 @@
+/* "표시 항목": a small panel under its button, above the customer list. */
+.column-picker {
+  position: relative;
+}
+.column-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: 270px;
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px solid #e3e9f4;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 14px 40px #24355626;
+}
+.column-group {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #8a97ab;
+}
+.column-group:first-child {
+  margin-top: 0;
+}
+.column-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 4px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: #203650;
+  cursor: pointer;
+}
+.column-option:hover {
+  background: #f4f7fc;
+}
+.column-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: #2f6bff;
+}
+.column-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #285caf;
+}
+/* With many columns the list scrolls sideways; the company/contact column stays put. */
+.customer-list .table-wrap th:first-child,
+.customer-list .table-wrap td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 #edf1f6;
+}
+.customer-list .table-wrap thead th:first-child {
+  background: #f7f9fc;
+}
+.customer-list .table-wrap tbody tr:hover td:first-child {
+  background: #eef4fd;
+}
+/* Imported values can be long notes: one line, cut with "…", the full text on hover. */
+.customer-list .cell-extra {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

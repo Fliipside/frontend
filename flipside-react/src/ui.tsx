@@ -1,4 +1,5 @@
-import { useId, type ReactNode, type CSSProperties } from "react";
+import { Fragment, useId, type ReactNode, type CSSProperties } from "react";
+import { DEFAULT_COLUMNS, columnLabel, extraName } from "./customerColumns";
 import {
   ChevronRight,
   Sparkles,
@@ -307,85 +308,123 @@ export function ActionRow({
     </article>
   );
 }
-export function CustomerTable({ customers }: { customers: Customer[] }) {
+// The customer list. `columns` picks and orders the middle columns (see customerColumns.ts);
+// the company/contact column and the detail button are always there.
+export function CustomerTable({
+  customers,
+  columns = DEFAULT_COLUMNS,
+}: {
+  customers: Customer[];
+  columns?: string[];
+}) {
   const { s, open } = useStore();
+  const cell = (c: Customer, id: string) => {
+    const extra = extraName(id);
+    if (extra) {
+      const v = c.extra?.[extra];
+      return v ? (
+        <td className="cell-extra" title={v}>
+          {v}
+        </td>
+      ) : (
+        <td className="muted">—</td>
+      );
+    }
+    switch (id) {
+      case "stage":
+        return (
+          <td>
+            <Badge
+              tone={
+                c.stage === "협상 중"
+                  ? "green"
+                  : c.stage === "관계 형성"
+                    ? "purple"
+                    : "blue"
+              }
+            >
+              {c.stage}
+            </Badge>
+          </td>
+        );
+      case "temperature":
+        return (
+          <td>
+            <div className="temperature">
+              <span>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <i className={i < c.score ? "filled" : ""} key={i} />
+                ))}
+              </span>
+              <small>{c.score >= 4 ? "따뜻함" : "알아가는 중"}</small>
+            </div>
+          </td>
+        );
+      case "recent":
+        return (
+          <td className="muted">
+            {visibleRecords(s, c.id)
+              .toSorted((a, b) => b.date.localeCompare(a.date))[0]
+              ?.date.slice(5)
+              .replace("-", ".") || "기록 없음"}
+          </td>
+        );
+      case "next":
+        return (
+          <td>
+            {s.meetings
+              .filter(
+                (m) => m.customer === c.id && m.date >= s.clock.slice(0, 10),
+              )
+              .toSorted((a, b) => a.date.localeCompare(b.date))[0]
+              ?.date.slice(5)
+              .replace("-", ".") || "미정"}
+          </td>
+        );
+      default: {
+        const v = { phone: c.phone, email: c.email, industry: c.industry, role: c.role }[id];
+        return v && v !== "-" ? <td>{v}</td> : <td className="muted">—</td>;
+      }
+    }
+  };
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
             <th>고객사 / 담당자</th>
-            <th>관계 단계</th>
-            <th>관계 온도</th>
-            <th>최근 대화</th>
-            <th>다음 미팅</th>
+            {columns.map((id) => (
+              <th key={id}>{columnLabel(id)}</th>
+            ))}
             <th />
           </tr>
         </thead>
         <tbody>
-          {customers.map((c) => {
-            const records = visibleRecords(s, c.id).toSorted((a, b) =>
-              b.date.localeCompare(a.date),
-            );
-            return (
-              <tr key={c.id}>
-                <td>
-                  <button
-                    className="table-customer"
-                    onClick={() => open("customer", c.id)}
-                  >
-                    <Company c={c} />
-                  </button>
-                </td>
-                <td>
-                  <Badge
-                    tone={
-                      c.stage === "협상 중"
-                        ? "green"
-                        : c.stage === "관계 형성"
-                          ? "purple"
-                          : "blue"
-                    }
-                  >
-                    {c.stage}
-                  </Badge>
-                </td>
-                <td>
-                  <div className="temperature">
-                    <span>
-                      {Array.from({ length: 5 }, (_, i) => (
-                        <i className={i < c.score ? "filled" : ""} key={i} />
-                      ))}
-                    </span>
-                    <small>{c.score >= 4 ? "따뜻함" : "알아가는 중"}</small>
-                  </div>
-                </td>
-                <td className="muted">
-                  {records[0]?.date.slice(5).replace("-", ".") || "기록 없음"}
-                </td>
-                <td>
-                  {s.meetings
-                    .filter(
-                      (m) =>
-                        m.customer === c.id && m.date >= s.clock.slice(0, 10),
-                    )
-                    .toSorted((a, b) => a.date.localeCompare(b.date))[0]
-                    ?.date.slice(5)
-                    .replace("-", ".") || "미정"}
-                </td>
-                <td className="row-action">
-                  <button
-                    className="btn small primary"
-                    aria-label={`${c.name} 상세 보기`}
-                    onClick={() => open("customer", c.id)}
-                  >
-                    상세 보기
-                    <ChevronRight size={15} />
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
+          {customers.map((c) => (
+            <tr key={c.id}>
+              <td>
+                <button
+                  className="table-customer"
+                  onClick={() => open("customer", c.id)}
+                >
+                  <Company c={c} />
+                </button>
+              </td>
+              {columns.map((id) => (
+                <Fragment key={id}>{cell(c, id)}</Fragment>
+              ))}
+              <td className="row-action">
+                <button
+                  className="btn small primary"
+                  aria-label={`${c.name} 상세 보기`}
+                  onClick={() => open("customer", c.id)}
+                >
+                  상세 보기
+                  <ChevronRight size={15} />
+                </button>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
       {!customers.length && <Empty>검색 조건에 맞는 고객이 없어요.</Empty>}
