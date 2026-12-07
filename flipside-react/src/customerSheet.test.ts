@@ -171,3 +171,29 @@ test("amounts go to the server in exact won, and the server's rows come back as 
   const h = dealFromServer({ deal_id: 3, customer_id: 7, outcome: "lost", amount: 9000000, reason: null, closed_on: null, create_at: "2026-12-07T01:00:00Z" });
   assert.deepEqual([h.customer, h.outcome, h.amount, h.date, h.scope], ["7", "실패", 900, "2026-12-07", "private"]);
 });
+
+test("review fixes: failed deals, explicit won, column names, row numbers", async () => {
+  const { toWon } = await import("./customerSheet");
+  // A failure word wins over 수주/계약; an unclear value stays empty.
+  assert.equal(toOutcome("수주 실패"), "실패");
+  assert.equal(toOutcome("계약 무산"), "실패");
+  assert.equal(toOutcome("계약 검토"), "");
+  assert.equal(toOutcome("계약 체결"), "수주");
+  assert.equal(toOutcome("수주"), "수주");
+  // 원 or ₩ means the number is already won; only a bare small number is 만원.
+  assert.equal(toWon("50,000원"), 50000);
+  assert.equal(toWon("₩50,000"), 50000);
+  assert.equal(toWon("900"), 9000000);
+  assert.equal(toWon("900만원"), 9000000);
+
+  // Repeated, padded and unnamed columns each keep their own name; a column with neither name nor data goes.
+  const sheet = toSheet([
+    ["회사", "담당자", "비고", " 비고 ", "", ""],
+    [],
+    ["노바테크", "김민준", "a", "b", "c", ""],
+  ]);
+  assert.deepEqual(sheet.headers, ["회사", "담당자", "비고", "비고 (2)", "열 5"]);
+  const [row] = preview(sheet, autoMap(sheet.headers), []);
+  assert.deepEqual(row.extra, { 비고: "a", "비고 (2)": "b", "열 5": "c" });
+  assert.equal(row.line, 3, "the row number in the file, after the empty row 2");
+});

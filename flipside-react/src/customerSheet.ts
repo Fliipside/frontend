@@ -4,7 +4,8 @@ import { outcomeCode, stageCode, type ImportRow } from "./customerApi";
 import { seedCustomers } from "./seed";
 
 // A spreadsheet as read from a file: the first row's names, then the data rows.
-export type Sheet = { headers: string[]; rows: string[][] };
+// `lines`: each data row's row number in the file (header = row 1); without it, rows follow the header.
+export type Sheet = { headers: string[]; rows: string[][]; lines?: number[] };
 export type FieldKey =
   | "company"
   | "person"
@@ -112,13 +113,32 @@ export function parseCsv(text: string): Sheet {
   }
   return toSheet(rows);
 }
-// First non-empty row is the header row; empty rows are dropped and cells trimmed.
+// First non-empty row is the header row; empty rows are dropped (each row keeps its number in the file)
+// and cells trimmed. Every column gets its own name, so no value is lost under a shared one:
+// an unnamed column with data becomes "열 5", a repeated name "비고 (2)". Columns with no name and no data go.
 export function toSheet(raw: string[][]): Sheet {
-  const rows = raw
-    .map((r) => r.map((c) => String(c ?? "").trim()))
-    .filter((r) => r.some(Boolean));
-  const [headers = [], ...data] = rows;
-  return { headers, rows: data.map((r) => headers.map((_, i) => r[i] ?? "")) };
+  const rows = Array.from(raw, (r, i) => ({
+    line: i + 1,
+    cells: (r ?? []).map((c) => String(c ?? "").trim()),
+  })).filter((r) => r.cells.some(Boolean));
+  const [head, ...data] = rows;
+  const width = Math.max(0, ...rows.map((r) => r.cells.length));
+  const cols = [...Array(width).keys()].filter(
+    (c) => head?.cells[c] || data.some((r) => r.cells[c]),
+  );
+  const taken = new Set<string>();
+  const headers = cols.map((c) => {
+    const base = head?.cells[c] || `열 ${c + 1}`;
+    let name = base;
+    for (let n = 2; taken.has(name); n++) name = `${base} (${n})`;
+    taken.add(name);
+    return name;
+  });
+  return {
+    headers,
+    rows: data.map((r) => cols.map((c) => r.cells[c] ?? "")),
+    lines: data.map((r) => r.line),
+  };
 }
 
 const STAGES = ["관계 형성", "제안 검토", "협상 중"];
@@ -134,12 +154,15 @@ export function toStage(raw: string) {
 // Only a won or lost deal becomes a history entry; "in progress" and blanks do not.
 export function toOutcome(raw: string) {
   const v = squash(raw);
-  return /수주|성공|계약|won|win/.test(v) ? "수주" : /실패|무산|드롭|lost|lose/.test(v) ? "실패" : "";
+  // Failure first, so "수주 실패" and "계약 무산" are failures; "계약 검토" and other unclear values stay empty.
+  if (/실패|무산|드롭|불발|취소|lost|lose|fail/.test(v)) return "실패";
+  return /수주|성공|계약완료|계약체결|계약성사|체결|won|win/.test(v) ? "수주" : "";
 }
 // Amounts in won (원), exact, as the server keeps them. "1억 2,000만", "1,800만 원", "900만원" and "1,250만 5천"
 // read as written;
-// a bare number of 100,000 or more is taken as won, a smaller one as 만원.
+// "50,000원" and "₩50,000" are won; only a bare number is guessed: 100,000 or more is won, smaller is 만원.
 export function toWon(raw: string) {
+  const inWon = /[원₩]/.test(raw);
   const v = raw.replace(/[\s,원₩]/g, "");
   if (!v) return 0;
   const unit = (u: string, size: number) => {
@@ -149,7 +172,7 @@ export function toWon(raw: string) {
   if (/[억만천]/.test(v)) return Math.round(unit("억", 1e8) + unit("만", 1e4) + unit("천", 1e3));
   const n = Number(v);
   if (!Number.isFinite(n) || n < 0) return 0;
-  return Math.round(n >= 100000 ? n : n * 1e4);
+  return Math.round(inWon || n >= 100000 ? n : n * 1e4);
 }
 // The same amount in 만원, the unit the app shows.
 export const toAmount = (raw: string) => Math.round(toWon(raw) / 1e4);
@@ -192,7 +215,7 @@ export function preview(
         if (cell) extra[sheet.headers[col]] = cell;
       } else if (t !== "skip") values[t] = cell;
     });
-    const line = i + 2;
+    const line = sheet.lines?.[i] ?? i + 2;
     for (const [k, v] of Object.entries(edits[line] ?? {}))
       if (!values[k as FieldKey]) values[k as FieldKey] = v.trim();
     const missing = required.filter((f) => !values[f.key]).map((f) => f.key);

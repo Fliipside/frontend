@@ -23,6 +23,8 @@ export function readXlsx(bytes: Uint8Array): Sheet {
   const shared = [...(xml("xl/sharedStrings.xml")?.getElementsByTagName("si") ?? [])].map(text);
   const rows: string[][] = [];
   for (const row of sheet.getElementsByTagName("row")) {
+    // Empty rows may be left out of the file; "r" keeps each row at its own number.
+    const at = Number(row.getAttribute("r")) - 1;
     const cells: string[] = [];
     for (const c of row.getElementsByTagName("c")) {
       // "C12" → column 3 (index 2); cells may skip columns that are empty.
@@ -34,7 +36,7 @@ export function readXlsx(bytes: Uint8Array): Sheet {
         v = c.getElementsByTagName("v")[0]?.textContent ?? "";
       cells[col] = type === "s" ? shared[+v] ?? "" : type === "inlineStr" ? text(c) : v;
     }
-    rows.push(Array.from(cells, (c) => c ?? ""));
+    rows[at >= 0 ? at : rows.length] = Array.from(cells, (c) => c ?? "");
   }
   return toSheet(rows);
 }

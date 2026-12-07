@@ -96,9 +96,11 @@ export default function CustomerImport() {
   const base = sheet && step >= 2 ? preview(sheet, map, s.customers) : [];
   const rows = sheet && step >= 2 ? preview(sheet, map, s.customers, edits, dropped) : [];
   const adding = rows.filter((r) => !r.skip).length;
-  // Step 4 lists every row the file alone would skip; only rows with empty fields can be fixed.
-  const toFix = rows.filter((r, i) => base[i].skip);
-  const fixable = (line: number) => base[line - 2].missing.length > 0;
+  // Step 4 lists every row the file alone would skip, and any row a fix has made a repeat;
+  // only rows with empty fields can be fixed.
+  const toFix = rows.filter((r, i) => base[i].skip || r.skip);
+  const asRead = new Map(base.map((r) => [r.line, r]));
+  const fixable = (line: number) => (asRead.get(line)?.missing.length ?? 0) > 0;
   const type = (line: number, key: FieldKey, value: string) =>
     setEdits({ ...edits, [line]: { ...edits[line], [key]: value } });
   const drop = (line: number) => {
@@ -187,6 +189,7 @@ export default function CustomerImport() {
           <div className="dialog-footer">
             <button
               className="btn"
+              disabled={busy}
               onClick={() => load("예시 고객 목록.xlsx", sampleSheet)}
             >
               <Sparkles size={15} />
@@ -431,7 +434,7 @@ export default function CustomerImport() {
               </thead>
               <tbody>
                 {toFix.map((r) => {
-                  const empty = base[r.line - 2].missing;
+                  const empty = asRead.get(r.line)?.missing ?? [];
                   // A required field the file left empty becomes an input; the rest stay as read.
                   const cell = (key: FieldKey) =>
                     empty.includes(key) ? (
