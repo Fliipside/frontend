@@ -1,4 +1,8 @@
-/* "표시 항목": a small panel under its button, above the customer list. */
+/* "표시 항목": a small panel under its button, above the customer list. While it is open the list card
+   stops clipping, so a short list does not cut the panel off. */
+.card.customer-list:has(.column-panel) {
+  overflow: visible;
+}
 .column-picker {
   position: relative;
 }
@@ -20,7 +24,7 @@
   margin: 12px 0 6px;
   font-size: 12px;
   font-weight: 650;
-  color: #8a97ab;
+  color: #5f6b7f;
 }
 .column-group:first-child {
   margin-top: 0;

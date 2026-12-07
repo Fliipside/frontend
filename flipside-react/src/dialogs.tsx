@@ -936,7 +936,7 @@ function Analysis({ id }: { id: string }) {
 }
 function RecordForm() {
   const { s, update, open, notify } = useStore();
-  const [customer, setCustomer] = useState(s.customers[0]?.id ?? ""),
+  const [picked, setCustomer] = useState(""),
     [scenario, setScenario] = useState("budget"),
     [scope, setScope] = useState<Scope>(s.team ? "team" : "private"),
     [running, setRunning] = useState(false),
@@ -956,6 +956,8 @@ function RecordForm() {
     open("analysis", r.id);
     notify("분석 완료 · 관계 기억과 다음 행동에 반영했어요.");
   };
+  // The list may arrive after the form opens; until one is picked, use the first customer it shows.
+  const customer = s.customers.some((c) => c.id === picked) ? picked : (s.customers[0]?.id ?? "");
   if (!s.customers.length) return <Empty>먼저 고객을 등록하거나 가져와주세요.</Empty>;
   return (
     <>
@@ -1013,7 +1015,9 @@ function RecordForm() {
 function UploadForm() {
   const { s, update, open, notify } = useStore();
   const [file, setFile] = useState<File | null>(null),
-    [customer, setCustomer] = useState(s.customers[0]?.id ?? "");
+    [picked, setCustomer] = useState("");
+  // The list may arrive after the form opens; until one is picked, use the first customer it shows.
+  const customer = s.customers.some((c) => c.id === picked) ? picked : (s.customers[0]?.id ?? "");
   if (!s.customers.length) return <Empty>먼저 고객을 등록하거나 가져와주세요.</Empty>;
   if (s.viewer === "team")
     return <Empty>내 보기로 전환하면 통화를 가져올 수 있어요.</Empty>;

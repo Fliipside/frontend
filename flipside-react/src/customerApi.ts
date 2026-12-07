@@ -1,4 +1,4 @@
-import { authToken, call } from "./auth";
+import { authToken, call, type Reply } from "./auth";
 import type { Customer, History } from "./model";
 import { seedCustomers } from "./seed";
 
@@ -86,21 +86,27 @@ export function dealFromServer(d: ServerDeal): History {
   };
 }
 
-const token = () => authToken() ?? undefined;
-export const listCustomers = () => call<{ customers: ServerCustomer[] }>("/customers", undefined, token());
+// A request as the signed-in member. If the account changes before the answer comes (sign-out, or another
+// tab signing in), the answer belongs to the old account: it is dropped so it never lands in the new one's data.
+async function asMember<T>(path: string, body?: unknown, method?: string): Promise<Reply<T>> {
+  const who = authToken();
+  const r = await call<T>(path, body, who ?? undefined, method);
+  return authToken() === who
+    ? r
+    : { success: false, code: "ACCOUNT_CHANGED", message: "계정이 바뀌어 반영하지 않았어요." };
+}
+export const listCustomers = () => asMember<{ customers: ServerCustomer[] }>("/customers");
 export const createCustomer = (fields: CustomerFields) =>
-  call<ServerCustomer>("/customers", fields, token());
+  asMember<ServerCustomer>("/customers", fields);
 export const updateCustomer = (id: string, changes: Partial<CustomerFields>) =>
-  call<ServerCustomer>(`/customers/${id}`, changes, token(), "PATCH");
+  asMember<ServerCustomer>(`/customers/${id}`, changes, "PATCH");
 export const deleteCustomer = (id: string) =>
-  call<null>(`/customers/${id}`, undefined, token(), "DELETE");
+  asMember<null>(`/customers/${id}`, undefined, "DELETE");
 export const importCustomers = (customers: ImportRow[]) =>
-  call<{ created: ServerCustomer[]; skipped: { index: number; reason: string }[] }>(
+  asMember<{ created: ServerCustomer[]; skipped: { index: number; reason: string }[] }>(
     "/customers/import",
     { customers },
-    token(),
   );
-export const listDeals = (id: string) =>
-  call<{ deals: ServerDeal[] }>(`/customers/${id}/deals`, undefined, token());
+export const listDeals = (id: string) => asMember<{ deals: ServerDeal[] }>(`/customers/${id}/deals`);
 export const addDeal = (id: string, deal: { outcome: OutcomeCode; amount: number; reason: string }) =>
-  call<ServerDeal>(`/customers/${id}/deals`, deal, token());
+  asMember<ServerDeal>(`/customers/${id}/deals`, deal);

@@ -94,7 +94,12 @@ export function Provider({ children }: { children: ReactNode }) {
     listCustomers().then((r) => {
       if (!current) return;
       if (r.success)
-        setS((prev) => ({ ...prev, customers: r.data.customers.map(fromServer) }));
+        setS((prev) => {
+          // Customers added while this list was on its way stay, whether or not the list already has them.
+          const listed = r.data.customers.map(fromServer);
+          const ids = new Set(listed.map((c) => c.id));
+          return { ...prev, customers: [...listed, ...prev.customers.filter((c) => !ids.has(c.id))] };
+        });
       else if (r.code === "UNAUTHORIZED" || r.code === "INACTIVE_USER") {
         saveSession(null);
         setUser(null);
@@ -122,6 +127,14 @@ export function Provider({ children }: { children: ReactNode }) {
       setModal(null);
       notify("로그인이 만료되었어요. 다시 로그인해주세요.");
     });
+  }, []);
+  // Another tab signed in or out: reload so this tab shows, and sends requests as, that same account.
+  useEffect(() => {
+    const fn = (e: StorageEvent) => {
+      if (e.key === "flipside-token" || e.key === "flipside-session" || e.key === null) location.reload();
+    };
+    window.addEventListener("storage", fn);
+    return () => window.removeEventListener("storage", fn);
   }, []);
   useEffect(() => {
     const fn = () => setPage(getPage());
