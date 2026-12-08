@@ -77,6 +77,14 @@ export type Reply<T> =
 // `company` is missing while the server still runs a backend from before that field existed.
 type ApiUser = { id: string; email: string; nickname: string; company?: string };
 const TOKEN = "flipside-token";
+// What a request gets when the signed-in account changed (sign-out, or another tab signing in) before
+// its failure came back: that failure belongs to the old account, so it must not act on the new one —
+// above all, an old "expired" answer must not sign the new account out.
+export const ACCOUNT_CHANGED = {
+  success: false,
+  code: "ACCOUNT_CHANGED",
+  message: "계정이 바뀌어 반영하지 않았어요.",
+} as const;
 
 // The path is relative on purpose: Nginx (production) and the Vite proxy (dev) forward /api to the backend.
 export async function call<T>(
@@ -86,6 +94,8 @@ export async function call<T>(
   // GET without a body and POST with one, unless said otherwise (PATCH, DELETE).
   method = body ? "POST" : "GET",
 ): Promise<Reply<T>> {
+  // Sent as the stored account (not, say, a fresh login's token that is not stored yet).
+  const asStored = !!token && read<string | null>(TOKEN, null) === token;
   try {
     const res = await fetch(`/api/v1${path}`, {
       method,
@@ -95,7 +105,9 @@ export async function call<T>(
       },
       body: body ? JSON.stringify(body) : undefined,
     });
-    return await res.json();
+    const reply: Reply<T> = await res.json();
+    if (!reply.success && asStored && read<string | null>(TOKEN, null) !== token) return ACCOUNT_CHANGED;
+    return reply;
   } catch {
     // No network, the backend is down, or the answer was not JSON (a proxy error page).
     return {

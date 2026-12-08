@@ -1,4 +1,4 @@
-import { authToken, call, type Reply } from "./auth";
+import { ACCOUNT_CHANGED, authToken, call, type Reply } from "./auth";
 import type { Customer, History } from "./model";
 import { seedCustomers } from "./seed";
 
@@ -87,20 +87,22 @@ export function dealFromServer(d: ServerDeal): History {
 }
 
 // A request as the signed-in member. If the account changes before the answer comes (sign-out, or another
-// tab signing in), the answer belongs to the old account: it is dropped so it never lands in the new one's data.
-// A save (anything but a read) the server confirmed has by then already reached the old account, and the
-// message says so, so nobody repeats an import into it. A failed request keeps its own error.
+// tab signing in), the answer belongs to the old account and never lands in the new one's data:
+//   account unchanged            → the answer as it is
+//   changed, a save that worked  → "saved to the previous account", so nobody repeats it (an import, say)
+//   changed, anything else       → ACCOUNT_CHANGED (a read, or a failed save; never an old "expired")
 async function asMember<T>(path: string, body?: unknown, method?: string): Promise<Reply<T>> {
   const who = authToken();
   const r = await call<T>(path, body, who ?? undefined, method);
-  if (authToken() === who || !r.success) return r;
-  return !body && !method
-    ? { success: false, code: "ACCOUNT_CHANGED", message: "계정이 바뀌어 반영하지 않았어요." }
-    : {
+  if (authToken() === who) return r;
+  const save = body !== undefined || method !== undefined;
+  return r.success && save
+    ? {
         success: false,
         code: "ACCOUNT_CHANGED_AFTER_SAVE",
         message: "이전 계정에 저장됐어요. 계정이 바뀌어 이 화면에는 표시하지 않았어요.",
-      };
+      }
+    : ACCOUNT_CHANGED;
 }
 export const listCustomers = () => asMember<{ customers: ServerCustomer[] }>("/customers");
 export const createCustomer = (fields: CustomerFields) =>
