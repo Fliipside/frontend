@@ -88,12 +88,19 @@ export function dealFromServer(d: ServerDeal): History {
 
 // A request as the signed-in member. If the account changes before the answer comes (sign-out, or another
 // tab signing in), the answer belongs to the old account: it is dropped so it never lands in the new one's data.
+// A save (anything but a read) has by then already reached the old account, and the message says so,
+// so nobody repeats an import into it.
 async function asMember<T>(path: string, body?: unknown, method?: string): Promise<Reply<T>> {
   const who = authToken();
   const r = await call<T>(path, body, who ?? undefined, method);
-  return authToken() === who
-    ? r
-    : { success: false, code: "ACCOUNT_CHANGED", message: "계정이 바뀌어 반영하지 않았어요." };
+  if (authToken() === who) return r;
+  return !body && !method
+    ? { success: false, code: "ACCOUNT_CHANGED", message: "계정이 바뀌어 반영하지 않았어요." }
+    : {
+        success: false,
+        code: "ACCOUNT_CHANGED_AFTER_SAVE",
+        message: "이전 계정에 저장됐어요. 계정이 바뀌어 이 화면에는 표시하지 않았어요.",
+      };
 }
 export const listCustomers = () => asMember<{ customers: ServerCustomer[] }>("/customers");
 export const createCustomer = (fields: CustomerFields) =>

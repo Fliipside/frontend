@@ -624,13 +624,16 @@ function CustomerInfo({
     };
     let saved: Partial<Customer> = next;
     // A member's change goes to their account first; the screen shows what the server kept.
-    // "소속 · 직함" is one field here, saved as the department.
+    // "소속 · 직함" is one field here: it is sent, as the department, only when it was changed,
+    // so an untouched department and title (from an import, say) stay as they are.
     if (member) {
       setSaving(true);
       const r = await updateCustomer(c.id, {
         industry: next.industry === "미분류" ? null : next.industry,
-        department: next.role === "-" ? null : next.role,
-        title: null,
+        ...(next.role !== c.role && {
+          department: next.role === "-" ? null : next.role,
+          title: null,
+        }),
         phone: next.phone || null,
         email: next.email || null,
         extra: next.extra,
