@@ -8,7 +8,6 @@ import {
   visibleHistory,
   answer,
   collectCalls,
-  importCustomers,
   withBriefings,
   validateMeeting,
 } from "./model";
@@ -41,13 +40,6 @@ test("call collection obeys selected contacts, toggle, viewer and daily deduplic
   assert.equal(collectCalls(s).records.length, 4);
   s.viewer = "me";
   assert.equal(collectCalls(s).records.length, 5);
-});
-test("customer imports include deal outcomes and are idempotent", () => {
-  const s = importCustomers(initialState());
-  assert.equal(s.customers.length, 6);
-  assert.equal(s.history.length, 4);
-  assert.equal(importCustomers(s).history.length, 4);
-  assert.equal(importCustomers(s).customers.length, 6);
 });
 test("meeting validation catches impossible dates and reversed times", () => {
   const m = {

@@ -28,7 +28,7 @@ const copy: Record<Mode, [string, string]> = {
   signup: ["회원가입", "몇 가지만 입력하면 바로 시작할 수 있어요."],
   "find-id": [
     "아이디 찾기",
-    "가입할 때 적은 이름과 회사로 가입한 이메일을 찾아요.",
+    "가입할 때 적은 이름과 휴대폰 번호로 가입한 이메일을 찾아요.",
   ],
   reset: [
     "비밀번호 찾기",
@@ -38,6 +38,7 @@ const copy: Record<Mode, [string, string]> = {
 const empty: SignupForm = {
   name: "",
   company: "",
+  phone: "",
   email: "",
   code: "",
   password: "",
@@ -46,7 +47,7 @@ const empty: SignupForm = {
 };
 
 // `children` sit to the right of the input: the "send code" and "confirm" buttons.
-function Field({
+export function Field({
   id,
   label,
   error,
@@ -77,6 +78,37 @@ function Field({
     </div>
   );
 }
+// The blue panel beside the login and meeting-join forms.
+export function AuthBrand() {
+  return (
+    <aside className="auth-brand">
+      <span className="brand-image">
+        <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
+      </span>
+      <div className="auth-copy">
+        <h2>
+          대화를 기억하고,
+          <br />
+          관계의 다음을 연결해요
+        </h2>
+        <ul>
+          <li>
+            <AudioLines size={17} />
+            미팅·통화를 녹음하면 요구사항과 약속을 정리해요
+          </li>
+          <li>
+            <Sparkles size={17} />
+            근거가 있는 다음 행동을 알맞은 때에 추천해요
+          </li>
+          <li>
+            <Network size={17} />
+            누구를 통해 고객에게 닿을지 관계도로 보여줘요
+          </li>
+        </ul>
+      </div>
+    </aside>
+  );
+}
 export default function AuthPage() {
   const { signIn, notify, toast } = useStore();
   const [mode, setMode] = useState<Mode>("login");
@@ -92,6 +124,8 @@ export default function AuthPage() {
   // Both are compared with the email field, so editing the email starts over by itself.
   const [sentTo, setSentTo] = useState("");
   const [verified, setVerified] = useState("");
+  // The masked emails find-ID answered with; while there are any, they replace the form.
+  const [found, setFound] = useState<string[]>([]);
   const email = f.email.trim();
   const sent = !!email && sentTo === email;
   const proven = !!email && verified === email;
@@ -105,6 +139,7 @@ export default function AuthPage() {
     setMode(next);
     setErrors({});
     setProblem("");
+    setFound([]);
     // A signup code does not work for a reset, and the other way round.
     setSentTo("");
   };
@@ -141,18 +176,18 @@ export default function AuthPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setProblem("");
-    const found: typeof errors =
+    const invalid: typeof errors =
       mode === "login"
         ? loginErrors(f.email, f.password)
         : mode === "signup"
           ? signupErrors(f)
           : mode === "find-id"
-            ? findIdErrors(f.name, f.company)
+            ? findIdErrors(f.name, f.phone)
             : resetErrors(f, sent);
-    if (mode === "signup" && !found.email && !proven)
-      found.email = "이메일 인증을 먼저 완료해주세요.";
-    setErrors(found);
-    if (Object.keys(found).length) return;
+    if (mode === "signup" && !invalid.email && !proven)
+      invalid.email = "이메일 인증을 먼저 완료해주세요.";
+    setErrors(invalid);
+    if (Object.keys(invalid).length) return;
     // A second click while the request is on its way would sign up twice.
     setBusy(true);
     try {
@@ -169,8 +204,11 @@ export default function AuthPage() {
             setSentTo("");
           }
         }
-      } else if (mode === "find-id")
-        setProblem(await findId(f.name, f.company));
+      } else if (mode === "find-id") {
+        const result = await findId(f.name, f.phone);
+        if (typeof result === "string") setProblem(result);
+        else setFound(result);
+      }
       else if (!sent) await sendCode();
       else if (await ask(resetPassword(f)))
         setDone("비밀번호가 변경되었습니다");
@@ -186,6 +224,19 @@ export default function AuthPage() {
   };
   const closeDone = done === VERIFIED ? () => setDone("") : toLogin;
   const login = mode === "login";
+  const phone = (
+    <Field
+      id="phone"
+      label="휴대폰 번호"
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel"
+      placeholder="010-1234-5678"
+      value={f.phone}
+      onChange={set("phone")}
+      error={errors.phone}
+    />
+  );
   return (
     <div className="auth">
       {done && (
@@ -210,37 +261,26 @@ export default function AuthPage() {
           </div>
         </dialog>
       )}
-      <aside className="auth-brand">
-        <span className="brand-image">
-          <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
-        </span>
-        <div className="auth-copy">
-          <h2>
-            대화를 기억하고,
-            <br />
-            관계의 다음을 연결해요
-          </h2>
-          <ul>
-            <li>
-              <AudioLines size={17} />
-              미팅·통화를 녹음하면 요구사항과 약속을 정리해요
-            </li>
-            <li>
-              <Sparkles size={17} />
-              근거가 있는 다음 행동을 알맞은 때에 추천해요
-            </li>
-            <li>
-              <Network size={17} />
-              누구를 통해 고객에게 닿을지 관계도로 보여줘요
-            </li>
-          </ul>
-        </div>
-      </aside>
+      <AuthBrand />
       <main className="auth-main">
         <form className="auth-card" onSubmit={submit} noValidate>
           <h1>{copy[mode][0]}</h1>
           <p className="auth-sub">{copy[mode][1]}</p>
-          {(mode === "signup" || mode === "find-id") && (
+          {found.length > 0 && (
+            <div className="auth-found" role="status">
+              <p>입력한 정보와 일치하는 아이디예요.</p>
+              <ul>
+                {found.map((email) => (
+                  <li key={email}>{email}</li>
+                ))}
+              </ul>
+              <small>
+                전체 아이디는 가입한 이메일로 보내드렸어요. 메일이 오지 않으면
+                스팸함을 확인해주세요.
+              </small>
+            </div>
+          )}
+          {(mode === "signup" || (mode === "find-id" && !found.length)) && (
             <div className="auth-row">
               <Field
                 id="name"
@@ -250,16 +290,21 @@ export default function AuthPage() {
                 onChange={set("name")}
                 error={errors.name}
               />
-              <Field
-                id="company"
-                label="회사 또는 팀"
-                autoComplete="organization"
-                value={f.company}
-                onChange={set("company")}
-                error={errors.company}
-              />
+              {mode === "signup" ? (
+                <Field
+                  id="company"
+                  label="회사 또는 팀"
+                  autoComplete="organization"
+                  value={f.company}
+                  onChange={set("company")}
+                  error={errors.company}
+                />
+              ) : (
+                phone
+              )}
             </div>
           )}
+          {mode === "signup" && phone}
           {mode !== "find-id" && (
             <Field
               id="email"
@@ -365,17 +410,28 @@ export default function AuthPage() {
               {problem || toast}
             </p>
           )}
-          <button className="btn primary auth-submit" disabled={busy}>
-            {
+          {found.length ? (
+            <button
+              type="button"
+              className="btn primary auth-submit"
+              onClick={() => switchTo("login")}
+            >
+              로그인하러 가기
+              <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button className="btn primary auth-submit" disabled={busy}>
               {
-                login: "로그인",
-                signup: "가입하고 시작하기",
-                "find-id": "아이디 찾기",
-                reset: sent ? "비밀번호 변경하기" : "인증번호 받기",
-              }[mode]
-            }
-            <ArrowRight size={16} />
-          </button>
+                {
+                  login: "로그인",
+                  signup: "가입하고 시작하기",
+                  "find-id": "아이디 찾기",
+                  reset: sent ? "비밀번호 변경하기" : "인증번호 받기",
+                }[mode]
+              }
+              <ArrowRight size={16} />
+            </button>
+          )}
           {login ? (
             <p className="auth-find">
               <button type="button" onClick={() => switchTo("find-id")}>

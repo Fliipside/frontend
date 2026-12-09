@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -25,6 +25,7 @@ import {
   Sun,
   Menu,
   X,
+  Lock,
 } from "lucide-react";
 import { Provider, useStore } from "./store";
 import { visibleRecords, visibleHistory } from "./model";
@@ -50,7 +51,9 @@ import {
 } from "./pages";
 import Dialogs from "./dialogs";
 import AuthPage from "./AuthPage";
-import MeetingPage from "./MeetingPage";
+// The call SDK is large, so it loads only when a meeting page opens.
+const MeetingPage = lazy(() => import("./MeetingPage"));
+const JoinPage = lazy(() => import("./JoinPage"));
 export const navigation = [
   { id: "overview", label: "오버뷰", icon: LayoutDashboard },
   { id: "customers", label: "고객 & 관계 기억", icon: Users },
@@ -327,9 +330,16 @@ function Dashboard() {
     </>
   );
 }
-function Shell() {
-  const { s, update, page, go, open, toast, user } = useStore();
+// The app frame. A guest in a call (`guest` = their nickname) gets the same frame around the call,
+// but everything except the meeting is locked and only says that it needs signing in.
+export function Shell({ guest, children }: { guest?: string; children?: ReactNode }) {
+  const { s, update, page, go, open, toast, user, notify } = useStore();
   const [menu, setMenu] = useState(false);
+  const locked = guest !== undefined;
+  const ask = () => notify("로그인하면 이용할 수 있어요. 미팅을 마친 뒤 로그인해주세요.");
+  // Every button that leads somewhere else; a guest gets the notice instead.
+  const act = (fn: () => void) => (locked ? ask : fn);
+  const name = locked ? guest : user!.name;
   const pending = visibleRecords(s).filter(
     (r) => !s.done.includes(r.id),
   ).length;
@@ -339,7 +349,7 @@ function Shell() {
         <button
           className="brand"
           aria-label="Flipside 홈"
-          onClick={() => go("overview")}
+          onClick={act(() => go("overview"))}
         >
           <span className="brand-image">
             <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
@@ -349,18 +359,36 @@ function Shell() {
           {navigation.map((n) => (
             <button
               key={n.id}
-              className={page === n.id ? "active" : ""}
-              aria-current={page === n.id ? "page" : undefined}
-              onClick={() => {
-                go(n.id);
-                setMenu(false);
-              }}
+              className={
+                (locked ? n.id === "meeting" : page === n.id)
+                  ? "active"
+                  : locked
+                    ? "locked"
+                    : ""
+              }
+              aria-current={(locked ? n.id === "meeting" : page === n.id) ? "page" : undefined}
+              onClick={
+                locked
+                  ? n.id === "meeting"
+                    ? undefined
+                    : ask
+                  : () => {
+                      go(n.id);
+                      setMenu(false);
+                    }
+              }
             >
               <n.icon size={19} />
               <span>{n.label}</span>
-              {n.id === "actions" && <b className="nav-count">{pending}</b>}
-              {n.id === "customers" && (
-                <span className="nav-number">{s.customers.length}</span>
+              {locked ? (
+                n.id !== "meeting" && <Lock size={14} className="nav-lock" aria-label="로그인 필요" />
+              ) : (
+                <>
+                  {n.id === "actions" && <b className="nav-count">{pending}</b>}
+                  {n.id === "customers" && (
+                    <span className="nav-number">{s.customers.length}</span>
+                  )}
+                </>
               )}
             </button>
           ))}
@@ -383,31 +411,31 @@ function Shell() {
             <br />
             우리 팀의 관계로 기억해요.
           </p>
-          <button onClick={() => open("record")}>
+          <button onClick={act(() => open("record"))}>
             <Mic size={15} />
             대화 기록하기
           </button>
         </div>
         <button
           className={`sidebar-settings ${page === "settings" ? "active" : ""}`}
-          onClick={() => {
+          onClick={act(() => {
             go("settings");
             setMenu(false);
-          }}
+          })}
         >
           <Settings size={18} />
           설정 및 공유 관리
         </button>
-        <button className="sidebar-help" onClick={() => open("help")}>
+        <button className="sidebar-help" onClick={act(() => open("help"))}>
           <CircleHelp size={18} />
           도움말 & 가이드
           <ArrowUpRight size={14} />
         </button>
-        <button className="profile" onClick={() => open("profile")}>
-          <Avatar name={user!.name} />
+        <button className="profile" onClick={act(() => open("profile"))}>
+          <Avatar name={name} />
           <span>
-            <strong>{user!.name}</strong>
-            <small>{user!.company}</small>
+            <strong>{name}</strong>
+            <small>{locked ? "비회원" : user!.company}</small>
           </span>
           <ChevronDown size={14} />
         </button>
@@ -434,43 +462,45 @@ function Shell() {
             <button
               className="global-search"
               aria-label="고객과 대화 검색"
-              onClick={() => open("search")}
+              onClick={act(() => open("search"))}
             >
               <Search size={16} />
               <span>고객, 대화 검색</span>
               <kbd>⌘ K</kbd>
             </button>
-            <div className="viewer" role="group" aria-label="보기 권한">
-              {(["me", "team"] as const).map((v) => (
-                <button
-                  key={v}
-                  aria-pressed={s.viewer === v}
-                  onClick={() => update((s) => ({ ...s, viewer: v }))}
-                >
-                  {v === "me" ? "내 보기" : "팀원 보기"}
-                </button>
-              ))}
-            </div>
+            {!locked && (
+              <div className="viewer" role="group" aria-label="보기 권한">
+                {(["me", "team"] as const).map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={s.viewer === v}
+                    onClick={() => update((s) => ({ ...s, viewer: v }))}
+                  >
+                    {v === "me" ? "내 보기" : "팀원 보기"}
+                  </button>
+                ))}
+              </div>
+            )}
             <span className="topbar-divider" />
             <button
               className="icon-button notification"
               aria-label="알림"
-              onClick={() => open("notifications")}
+              onClick={act(() => open("notifications"))}
             >
               <Bell size={19} />
-              {(pending > 0 || s.briefings.length > 0) && <i />}
+              {!locked && (pending > 0 || s.briefings.length > 0) && <i />}
             </button>
             <button
               className="avatar-button"
-              onClick={() => open("profile")}
+              onClick={act(() => open("profile"))}
               aria-label="내 프로필"
             >
-              <Avatar name={user!.name} />
+              <Avatar name={name} />
             </button>
           </div>
         </header>
         <main key={page}>
-          {s.viewer === "team" && (
+          {!locked && s.viewer === "team" && (
             <div className="viewer-banner">
               <ShieldCheck size={16} />
               팀에 공유된 기록만 보는 중이에요.
@@ -480,7 +510,9 @@ function Shell() {
               </button>
             </div>
           )}
-          {page === "overview" ? (
+          {children ? (
+            children
+          ) : page === "overview" ? (
             <Dashboard />
           ) : page === "customers" ? (
             <CustomersPage />
@@ -493,7 +525,9 @@ function Shell() {
           ) : page === "calendar" ? (
             <CalendarPage />
           ) : page === "meeting" ? (
-            <MeetingPage />
+            <Suspense fallback={null}>
+              <MeetingPage />
+            </Suspense>
           ) : (
             <SettingsPage />
           )}
@@ -506,7 +540,7 @@ function Shell() {
           <span>Flipside · AI Relationship Intelligence</span>
         </footer>
       </div>
-      <Dialogs />
+      {!locked && <Dialogs />}
       {toast && (
         <div className="toast" role="status">
           <Check size={17} />
@@ -516,8 +550,16 @@ function Shell() {
     </div>
   );
 }
+// An invite link (#join) opens the join page whether or not anyone is signed in.
 function Gate() {
-  return useStore().user ? <Shell /> : <AuthPage />;
+  const { user, page } = useStore();
+  if (page === "join")
+    return (
+      <Suspense fallback={null}>
+        <JoinPage />
+      </Suspense>
+    );
+  return user ? <Shell /> : <AuthPage />;
 }
 export default function App() {
   return (

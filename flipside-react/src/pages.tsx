@@ -45,6 +45,7 @@ import {
   Orb,
   Wave,
 } from "./ui";
+import ColumnPicker from "./ColumnPicker";
 export function CustomersPage() {
   const { s, open } = useStore();
   const [q, setQ] = useState(""),
@@ -110,6 +111,7 @@ export function CustomersPage() {
                 onChange={(e) => setQ(e.target.value)}
               />
             </label>
+            {view === "list" && <ColumnPicker />}
             <div className="view-toggle">
               <button
                 className={view === "list" ? "active" : ""}
@@ -129,7 +131,7 @@ export function CustomersPage() {
           </div>
         </div>
         {view === "list" ? (
-          <CustomerTable customers={list} />
+          <CustomerTable customers={list} columns={s.columns} />
         ) : (
           <div className="company-grid">
             {list.map((c) => (
@@ -615,6 +617,7 @@ export function CalendarPage() {
               아직 남아 있는 약속
             </div>
             <button
+              disabled={!(dayEvents[0]?.customer || s.customers[0])}
               onClick={() =>
                 open("briefing", dayEvents[0]?.customer || s.customers[0].id)
               }

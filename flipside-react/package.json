@@ -9,10 +9,12 @@
     "prebuild": "node scripts/build-map-data.mjs --if-missing",
     "build": "tsc -b && vite build",
     "pretest": "node scripts/build-map-data.mjs --if-missing",
-    "test": "tsx --test src/model.test.ts src/geography.test.ts src/auth.test.ts",
+    "test": "tsx --test src/model.test.ts src/geography.test.ts src/auth.test.ts src/customerSheet.test.ts",
     "build:maps": "node scripts/build-map-data.mjs"
   },
   "dependencies": {
+    "fflate": "0.8.3",
+    "livekit-client": "2.24.1",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
