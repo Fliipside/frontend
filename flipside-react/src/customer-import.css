@@ -1,0 +1,256 @@
+/* "기존 고객 가져오기": a three-step import inside the dialog. The tables need more room than other dialogs. */
+.dialog.dialog-import {
+  width: min(920px, calc(100vw - 30px));
+}
+/* One scroll only: the dialog keeps to the screen height, the header, steps and buttons stay put,
+   and the table alone takes the space left and scrolls. Other dialogs scroll as a whole. */
+.dialog.dialog-import[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dialog-import .dialog-header {
+  flex: none;
+}
+.dialog-import .dialog-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Only a very short screen, where even a small table does not fit, scrolls the body. */
+  overflow-y: auto;
+}
+.import {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.import > * {
+  flex: none;
+}
+.import-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.import-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4f6fa;
+  color: #8a97ab;
+  font-size: 13px;
+  font-weight: 600;
+}
+.import-steps li span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #e3e8f0;
+  font-size: 12px;
+}
+.import-steps li.now {
+  background: #eaf2ff;
+  color: #275aad;
+}
+.import-steps li.now span {
+  background: #2f6bff;
+  color: #fff;
+}
+.import-steps li.done {
+  color: #227452;
+}
+.import-steps li.done span {
+  background: #d7efe2;
+}
+.import > .table-wrap {
+  flex: 0 1 auto;
+  min-height: 140px;
+  overflow: auto;
+  border: 1px solid #e8edf4;
+  border-radius: 11px;
+}
+.import .table-wrap thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.import .table-wrap td {
+  padding: 11px 16px;
+  vertical-align: top;
+}
+.import .table-wrap th {
+  padding: 11px 16px;
+}
+.import td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #63738b;
+}
+.import td b {
+  color: #203650;
+  font-weight: 650;
+}
+/* The selector and its "자동 연결" mark share one line to keep rows short. */
+.import .import-map td {
+  vertical-align: middle;
+}
+.import-map .import-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.import-map select {
+  flex: 1;
+  min-width: 170px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d7e2f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  color: #1c304d;
+}
+.import-map .import-sample {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #63738b;
+}
+.import td small.import-auto {
+  flex: none;
+  margin: 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #e9f6ef;
+  color: #227452;
+}
+.import td small.import-extra {
+  color: #53649a;
+  cursor: help;
+}
+.import-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.import-summary span {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+/* The count reads as part of the sentence, only a little bolder. */
+.import-summary b {
+  font-size: inherit;
+  font-weight: 700;
+}
+.import-summary .add {
+  background: #e9f6ef;
+  color: #227452;
+}
+.import-summary .skip {
+  background: #fdf3e6;
+  color: #a1621c;
+}
+.import-summary small {
+  font-size: 12px;
+  color: #a1621c;
+}
+.import-preview tr.skipped td {
+  background: #fcfcfd;
+  color: #8a97ab;
+}
+.import-preview tr.skipped td b {
+  color: #8a97ab;
+}
+.import-preview .import-line {
+  width: 1%;
+  color: #8a97ab;
+}
+/* Customer detail: contact details and the columns brought in from a spreadsheet. */
+.info-list {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px 16px;
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+.info-list dt {
+  color: #63738b;
+}
+.info-list dd {
+  margin: 0;
+  color: #203650;
+  overflow-wrap: anywhere;
+}
+.info-list-title {
+  margin: 20px 0 10px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #3d516e;
+}
+@media (max-width: 720px) {
+  .import-steps li {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+/* Step 4: the empty required fields of a skipped row become inputs. */
+.import-fix input {
+  width: 100%;
+  min-width: 120px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #f0c48f;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  color: #1c304d;
+}
+.import-fix input:disabled {
+  border-color: #e3e8f0;
+  background: #f4f6fa;
+}
+.import .import-fix td {
+  vertical-align: middle;
+}
+.import .badge.gray {
+  background: #eef1f5;
+  color: #6b7891;
+}
+/* The pencil sits at the top right of the 기본 정보 tab. */
+.info-view {
+  position: relative;
+}
+.info-edit-button {
+  position: absolute;
+  top: -6px;
+  right: 0;
+}
+.info-edit .form-field small.form-error {
+  display: block;
+  margin-top: 6px;
+}
+/* Deleting sits apart at the bottom of 기본 정보, in red. */
+.info-delete {
+  margin-top: 18px;
+  font-size: 13px;
+}
+.danger-text {
+  color: #c2413b;
+}
+.danger-text:hover {
+  text-decoration: underline;
+}

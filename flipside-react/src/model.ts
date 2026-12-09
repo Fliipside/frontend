@@ -1,9 +1,14 @@
 import { seedCustomers } from "./seed";
 import type { CardLocation } from "./geography";
+import { DEFAULT_COLUMNS } from "./customerColumns";
 export type Scope = "private" | "team";
 export type Customer = (typeof seedCustomers)[number] & {
   location?: CardLocation | null;
   cardImage?: string | null;
+  phone?: string;
+  email?: string;
+  // Spreadsheet columns with no field of ours, kept by their column name.
+  extra?: Record<string, string>;
 };
 export type Fields = {
   need: string;
@@ -60,6 +65,8 @@ export type State = {
   viewer: "me" | "team";
   clock: string;
   briefings: string[];
+  // The customer list's columns, in order (see customerColumns.ts).
+  columns: string[];
 };
 export const labels: Record<keyof Fields, string> = {
   need: "고객 요구사항",
@@ -159,6 +166,18 @@ export function initialState(): State {
     viewer: "me",
     clock: "2026-10-21T13:00",
     briefings: [],
+    columns: DEFAULT_COLUMNS,
+  };
+}
+// A real account starts with nothing of the demo's: no customers, records, meetings or deals.
+export function memberState(): State {
+  return {
+    ...initialState(),
+    customers: [],
+    records: [],
+    meetings: [],
+    history: [],
+    contacts: [],
   };
 }
 export function visibleRecords(s: State, customer?: string) {
@@ -298,53 +317,4 @@ export function validateMeeting(m: Omit<Meeting, "id">) {
 }
 export function dateKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-export const importSamples = [
-  {
-    id: "ever",
-    name: "에버라인",
-    person: "정지훈",
-    outcome: "수주",
-    amount: 1800,
-    note: "유통 대시보드 구축 · 빠른 ERP 연동",
-  },
-  {
-    id: "mono",
-    name: "모노스튜디오",
-    person: "한소희",
-    outcome: "실패",
-    amount: 900,
-    note: "예산 축소 · 다음 분기 재검토",
-  },
-];
-export function importCustomers(s: State): State {
-  return {
-    ...s,
-    customers: [
-      ...s.customers,
-      ...importSamples
-        .filter((c) => !s.customers.some((x) => x.id === c.id))
-        .map((c) => ({
-          ...seedCustomers[2],
-          ...c,
-          initial: c.name[0],
-          role: "사업팀 매니저",
-          industry: "기존 거래 고객",
-        })),
-    ],
-    history: [
-      ...s.history,
-      ...importSamples
-        .filter((c) => !s.history.some((x) => x.id === "import-" + c.id))
-        .map((c) => ({
-          id: "import-" + c.id,
-          customer: c.id,
-          date: "2026-09-18",
-          outcome: c.outcome,
-          amount: c.amount,
-          note: c.note,
-          scope: "team" as Scope,
-        })),
-    ],
-  };
 }
