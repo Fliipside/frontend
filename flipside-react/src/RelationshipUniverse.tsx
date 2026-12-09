@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { ArrowUpRight, AudioLines, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import { useStore } from "./store";
-import { decisions, latest, visibleRecords, type Customer } from "./model";
+import { decisions, latest, splitPerson, visibleRecords, type Customer } from "./model";
 import { Avatar, Badge, Company, Empty } from "./ui";
 import { cardLocation } from "./geography";
 import "./relationship-universe.css";
@@ -136,12 +136,20 @@ function CustomerPanel({ c }: { c: Customer }) {
   const meeting = s.meetings
     .filter((m) => m.customer === c.id && `${m.date}T${m.start}` >= s.clock)
     .toSorted((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
+  // The introducer and decision maker show their name, with their title (when known) as the role.
+  const staff = splitPerson(r?.introPath?.[1] ?? "정수현"),
+    decider = splitPerson(r?.introPath?.[3] ?? (decisions[c.id] || c.person));
   const path = r
     ? [
         { key: "me", name: r.self, role: "영업 담당", note: "직접 대화" },
-        { key: "staff", name: "정수현", role: "기술 검토", note: "연결 확인 필요" },
+        { key: "staff", name: staff.name, role: staff.title || "기술 검토", note: "연결 확인 필요" },
         { key: "client", name: r.client, role: c.role, note: "주요 접점" },
-        { key: "decision", name: decisions[c.id] || c.person, role: "의사결정 관련", note: "권한 확인 필요" },
+        {
+          key: "decision",
+          name: decider.name,
+          role: decider.title ? `${decider.title}(최종 결정)` : "의사결정 관련",
+          note: "권한 확인 필요",
+        },
       ]
     : [];
   return (
@@ -179,7 +187,7 @@ function CustomerPanel({ c }: { c: Customer }) {
                 <Sparkles size={14} />
                 다음 행동 · {short(next.dueDate)}
               </span>
-              <strong>{next.fields.promise}</strong>
+              <strong>{next.actionTitle ?? next.fields.promise}</strong>
               <ChevronRight size={16} />
             </button>
           )}

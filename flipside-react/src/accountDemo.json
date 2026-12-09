@@ -1,0 +1,1093 @@
+{
+  "dataset_id": "flipside-demo-202612",
+  "as_of": "2026-12-07",
+  "timezone": "Asia/Seoul",
+  "customers": [
+    {
+      "id": "nova",
+      "company_name": "노바테크",
+      "industry": "IT · 솔루션",
+      "name": "김민준",
+      "department": "사업개발팀",
+      "title": "부장",
+      "decision_maker": "윤하늘 이사",
+      "introducer": "정수현 솔루션팀 매니저",
+      "phone": null,
+      "email": "erp@nova.example",
+      "stage": "proposal",
+      "extra": {
+        "지역": "서울"
+      },
+      "deal": {
+        "outcome": "won",
+        "amount": 4500000,
+        "closed_on": "2026-10-23",
+        "reason": "ERP 데이터 연동 사전 진단을 수주함. 이번 대화는 연간 솔루션 도입 제안에 해당함."
+      },
+      "memory_person": {
+        "id": "514ce275-e665-5e5a-8419-b386d5c65382",
+        "name": "김민준",
+        "title": "부장",
+        "role_in_deal": "champion",
+        "appearances": [
+          [
+            "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+            "A"
+          ],
+          [
+            "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+            "A"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "green",
+      "company_name": "그린웍스",
+      "industry": "제조 · 친환경 소재",
+      "name": "박서연",
+      "department": "경영지원팀",
+      "title": "팀장",
+      "decision_maker": "오지훈 본부장",
+      "introducer": "한도윤 제조영업팀 매니저",
+      "phone": null,
+      "email": "operations@green.example",
+      "stage": "negotiation",
+      "extra": {
+        "지역": "경기"
+      },
+      "deal": {
+        "outcome": "lost",
+        "amount": null,
+        "closed_on": "2026-09-30",
+        "reason": "전 공장 동시 구축안은 초기 비용 부담으로 채택되지 않음. 현재는 1공장부터 도입하는 안을 협상 중."
+      },
+      "memory_person": {
+        "id": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+        "name": "박서연",
+        "title": "팀장",
+        "role_in_deal": "champion",
+        "appearances": [
+          [
+            "fb387577-1506-5fa3-95e9-b2d7481f6650",
+            "A"
+          ],
+          [
+            "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+            "A"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bloom",
+      "company_name": "블룸커머스",
+      "industry": "커머스 · 라이프스타일",
+      "name": "이도현",
+      "department": "서비스기획팀",
+      "title": "리드",
+      "decision_maker": "장예린 실장",
+      "introducer": "서유나 커머스영업팀 매니저",
+      "phone": null,
+      "email": "service-planning@bloom.example",
+      "stage": "relationship",
+      "extra": {
+        "지역": "서울"
+      },
+      "memory_person": {
+        "id": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+        "name": "이도현",
+        "title": "리드",
+        "role_in_deal": "champion",
+        "appearances": [
+          [
+            "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+            "A"
+          ],
+          [
+            "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+            "A"
+          ]
+        ]
+      }
+    }
+  ],
+  "interactions": [
+    {
+      "id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+      "customer_id": "nova",
+      "kind": "meeting",
+      "title": "ERP 연동 요구사항 미팅",
+      "occurred_at": "2026-12-01T10:00:00+09:00",
+      "voice_analysis_job_id": "3d54ba14-838c-52b3-b8f7-d87a1d0a580f",
+      "voice_analysis_result": {
+        "speakers": [
+          {
+            "speaker": "A",
+            "role": "customer",
+            "speech_seconds": 38.8
+          },
+          {
+            "speaker": "me",
+            "role": "me",
+            "speech_seconds": 8.2
+          }
+        ],
+        "utterances": [
+          {
+            "id": "60078fd7-8b12-51ca-a27e-8b6d3d2105f9",
+            "start": 0,
+            "end": 7.2,
+            "speaker": "A",
+            "role": "customer",
+            "text": "기존 ERP를 바꾸지 않고 매출 데이터를 매일 동기화해야 합니다."
+          },
+          {
+            "id": "0de83432-b152-5b86-9747-354804b1c6af",
+            "start": 7.7,
+            "end": 12.5,
+            "speaker": "A",
+            "role": "customer",
+            "text": "1차 검토 예산은 연 3,000만 원입니다."
+          },
+          {
+            "id": "3bc03c1b-cefa-574c-9441-5ada1e90d68c",
+            "start": 13.0,
+            "end": 18.6,
+            "speaker": "A",
+            "role": "customer",
+            "text": "12월 중 검토하고 1월에 시험 운영하고 싶습니다."
+          },
+          {
+            "id": "f68ae662-0cb7-5346-9f60-3f57d3866357",
+            "start": 19.1,
+            "end": 25.1,
+            "speaker": "A",
+            "role": "customer",
+            "text": "ERP 연동 사례가 있으면 기술팀 검토에 올리겠습니다."
+          },
+          {
+            "id": "64871218-3b0e-5740-92ee-248df2c9d285",
+            "start": 25.6,
+            "end": 40.8,
+            "speaker": "A",
+            "role": "customer",
+            "text": "김민준입니다. 플립사이드 정수현 솔루션팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 윤하늘 이사가 합니다."
+          },
+          {
+            "id": "f9b1c01b-4495-583d-9871-79b4ea217ea9",
+            "start": 41.3,
+            "end": 49.5,
+            "speaker": "me",
+            "role": "me",
+            "text": "12월 8일까지 ERP 연동 사례 두 건과 데이터 매핑 표를 보내겠습니다."
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "7f42eeb1-9ea1-5cb2-8aa4-64fc54b5d485",
+          "conversation_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+          "type": "requirement",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "기존 ERP를 바꾸지 않고 매출 데이터를 매일 동기화해야 합니다.",
+          "source_utterance_ids": [
+            "60078fd7-8b12-51ca-a27e-8b6d3d2105f9"
+          ]
+        },
+        {
+          "id": "8dce884d-91df-56d6-a82f-d64607f12a2f",
+          "conversation_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+          "type": "price_reaction",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "1차 검토 예산은 연 3,000만 원입니다.",
+          "source_utterance_ids": [
+            "0de83432-b152-5b86-9747-354804b1c6af"
+          ]
+        },
+        {
+          "id": "b620aaba-c461-5eac-8a40-557ce3d68d2a",
+          "conversation_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+          "type": "purchase_timing",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "12월 중 검토하고 1월에 시험 운영하고 싶습니다.",
+          "source_utterance_ids": [
+            "3bc03c1b-cefa-574c-9441-5ada1e90d68c"
+          ]
+        },
+        {
+          "id": "a6f2fdce-2a0f-5e6f-8b59-9feb2837c138",
+          "conversation_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+          "type": "buying_signal",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "ERP 연동 사례가 있으면 기술팀 검토에 올리겠습니다.",
+          "source_utterance_ids": [
+            "f68ae662-0cb7-5346-9f60-3f57d3866357"
+          ]
+        },
+        {
+          "id": "e3edaad5-15df-55d0-87d2-bb3defdd0f49",
+          "conversation_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+          "type": "decision",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "김민준입니다. 플립사이드 정수현 솔루션팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 윤하늘 이사가 합니다.",
+          "source_utterance_ids": [
+            "64871218-3b0e-5740-92ee-248df2c9d285"
+          ]
+        },
+        {
+          "id": "b4bf7485-67b6-56ce-8520-780c7da48424",
+          "conversation_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+          "type": "promise",
+          "said_by": "me",
+          "content": "12월 8일까지 ERP 연동 사례 두 건과 데이터 매핑 표를 보내겠습니다.",
+          "source_utterance_ids": [
+            "f9b1c01b-4495-583d-9871-79b4ea217ea9"
+          ],
+          "owner": "me",
+          "due_at": "2026-12-08",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+      "customer_id": "green",
+      "kind": "meeting",
+      "title": "생산 대시보드 구축 범위 협의",
+      "occurred_at": "2026-12-02T10:00:00+09:00",
+      "voice_analysis_job_id": "95c65d8e-5f20-570a-9bd9-83c798d20520",
+      "voice_analysis_result": {
+        "speakers": [
+          {
+            "speaker": "A",
+            "role": "customer",
+            "speech_seconds": 38.8
+          },
+          {
+            "speaker": "me",
+            "role": "me",
+            "speech_seconds": 8.0
+          }
+        ],
+        "utterances": [
+          {
+            "id": "00319d03-da81-59a1-bd02-ea73329e470b",
+            "start": 0,
+            "end": 6.4,
+            "speaker": "A",
+            "role": "customer",
+            "text": "1공장 설비 가동률과 불량률부터 한 화면에 보고 싶습니다."
+          },
+          {
+            "id": "73143914-d3e5-5390-830f-8f07894461fc",
+            "start": 6.9,
+            "end": 12.9,
+            "speaker": "A",
+            "role": "customer",
+            "text": "초기 구축비가 커서 2단계 도입 견적을 보고 싶습니다."
+          },
+          {
+            "id": "41c1efbe-cc63-56c2-9fc6-24f5b4673f34",
+            "start": 13.4,
+            "end": 18.0,
+            "speaker": "A",
+            "role": "customer",
+            "text": "1월에 1공장부터 적용하는 게 목표입니다."
+          },
+          {
+            "id": "03ce41c2-ae76-539a-9101-2e9087b159e3",
+            "start": 18.5,
+            "end": 24.7,
+            "speaker": "A",
+            "role": "customer",
+            "text": "단계별 견적을 받으면 이번 주 내부 안건에 올리겠습니다."
+          },
+          {
+            "id": "e333c360-502f-55b4-87d5-e09aac681651",
+            "start": 25.2,
+            "end": 40.8,
+            "speaker": "A",
+            "role": "customer",
+            "text": "박서연입니다. 플립사이드 한도윤 제조영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 오지훈 본부장이 합니다."
+          },
+          {
+            "id": "1af871a7-fdde-5f62-b22d-8bc93f7343b2",
+            "start": 41.3,
+            "end": 49.3,
+            "speaker": "me",
+            "role": "me",
+            "text": "12월 9일까지 1공장 우선 도입과 전체 확장 견적을 나눠 보내겠습니다."
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "bb9dac8a-3df2-5fe2-a2d0-e9eae79f29cf",
+          "conversation_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+          "type": "requirement",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "1공장 설비 가동률과 불량률부터 한 화면에 보고 싶습니다.",
+          "source_utterance_ids": [
+            "00319d03-da81-59a1-bd02-ea73329e470b"
+          ]
+        },
+        {
+          "id": "fbfa6600-70d2-553c-b158-dc62c0058a36",
+          "conversation_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+          "type": "price_reaction",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "초기 구축비가 커서 2단계 도입 견적을 보고 싶습니다.",
+          "source_utterance_ids": [
+            "73143914-d3e5-5390-830f-8f07894461fc"
+          ]
+        },
+        {
+          "id": "41e5f933-f1d0-556f-b65c-f68e7cf5caae",
+          "conversation_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+          "type": "purchase_timing",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "1월에 1공장부터 적용하는 게 목표입니다.",
+          "source_utterance_ids": [
+            "41c1efbe-cc63-56c2-9fc6-24f5b4673f34"
+          ]
+        },
+        {
+          "id": "e153ca82-6a18-5fd0-b621-40287febd7f9",
+          "conversation_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+          "type": "buying_signal",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "단계별 견적을 받으면 이번 주 내부 안건에 올리겠습니다.",
+          "source_utterance_ids": [
+            "03ce41c2-ae76-539a-9101-2e9087b159e3"
+          ]
+        },
+        {
+          "id": "d2552554-ab5f-5081-ac97-b4cdb14fe013",
+          "conversation_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+          "type": "decision",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "박서연입니다. 플립사이드 한도윤 제조영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 오지훈 본부장이 합니다.",
+          "source_utterance_ids": [
+            "e333c360-502f-55b4-87d5-e09aac681651"
+          ]
+        },
+        {
+          "id": "d9b053e9-1d26-5fda-836f-dc77802cd7ad",
+          "conversation_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+          "type": "promise",
+          "said_by": "me",
+          "content": "12월 9일까지 1공장 우선 도입과 전체 확장 견적을 나눠 보내겠습니다.",
+          "source_utterance_ids": [
+            "1af871a7-fdde-5f62-b22d-8bc93f7343b2"
+          ],
+          "owner": "me",
+          "due_at": "2026-12-09",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+      "customer_id": "bloom",
+      "kind": "meeting",
+      "title": "구매 데이터 통합 첫 미팅",
+      "occurred_at": "2026-12-03T10:00:00+09:00",
+      "voice_analysis_job_id": "a9e7164d-854e-5da3-9c11-c44767988fb3",
+      "voice_analysis_result": {
+        "speakers": [
+          {
+            "speaker": "A",
+            "role": "customer",
+            "speech_seconds": 39.6
+          },
+          {
+            "speaker": "me",
+            "role": "me",
+            "speech_seconds": 7.6
+          }
+        ],
+        "utterances": [
+          {
+            "id": "c5067ac1-e311-54f6-902b-5c265c285f90",
+            "start": 0,
+            "end": 5.6,
+            "speaker": "A",
+            "role": "customer",
+            "text": "자사몰과 입점몰 고객 구매 이력을 통합해야 합니다."
+          },
+          {
+            "id": "3f798c74-0bb5-5741-8f2a-ea14fc1fb17e",
+            "start": 6.1,
+            "end": 12.3,
+            "speaker": "A",
+            "role": "customer",
+            "text": "샘플로 검증한 뒤에 유료 사용량과 예산을 산정하겠습니다."
+          },
+          {
+            "id": "cd98f104-d527-508f-836f-3013cd106903",
+            "start": 12.8,
+            "end": 18.4,
+            "speaker": "A",
+            "role": "customer",
+            "text": "1분기 CRM 개편 일정에 맞춰 검토하려고 합니다."
+          },
+          {
+            "id": "289ef1e9-f78b-51de-a7d5-fbbd3df4f70b",
+            "start": 18.9,
+            "end": 25.5,
+            "speaker": "A",
+            "role": "customer",
+            "text": "개인정보를 뺀 샘플로 내부 데이터팀에 검토를 요청하겠습니다."
+          },
+          {
+            "id": "f7ad748d-6dc5-5bca-9167-2af8e47bd710",
+            "start": 26.0,
+            "end": 41.6,
+            "speaker": "A",
+            "role": "customer",
+            "text": "이도현입니다. 플립사이드 서유나 커머스영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 장예린 실장이 합니다."
+          },
+          {
+            "id": "b8f83173-62d9-5ac3-a2ec-690731fa4680",
+            "start": 42.1,
+            "end": 49.7,
+            "speaker": "me",
+            "role": "me",
+            "text": "12월 4일까지 가상 주문 데이터와 CSV 필드 예시를 보내겠습니다."
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "0c3f0230-ffef-5ffb-bc6a-a2e81d8c365a",
+          "conversation_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+          "type": "requirement",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "자사몰과 입점몰 고객 구매 이력을 통합해야 합니다.",
+          "source_utterance_ids": [
+            "c5067ac1-e311-54f6-902b-5c265c285f90"
+          ]
+        },
+        {
+          "id": "fc76eefe-053a-5b70-9a3d-428e3c916152",
+          "conversation_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+          "type": "price_reaction",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "샘플로 검증한 뒤에 유료 사용량과 예산을 산정하겠습니다.",
+          "source_utterance_ids": [
+            "3f798c74-0bb5-5741-8f2a-ea14fc1fb17e"
+          ]
+        },
+        {
+          "id": "9b08e925-a9fb-5180-bf45-0863f522ff51",
+          "conversation_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+          "type": "purchase_timing",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "1분기 CRM 개편 일정에 맞춰 검토하려고 합니다.",
+          "source_utterance_ids": [
+            "cd98f104-d527-508f-836f-3013cd106903"
+          ]
+        },
+        {
+          "id": "2098647b-5331-50d8-bfea-7268cb542318",
+          "conversation_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+          "type": "buying_signal",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "개인정보를 뺀 샘플로 내부 데이터팀에 검토를 요청하겠습니다.",
+          "source_utterance_ids": [
+            "289ef1e9-f78b-51de-a7d5-fbbd3df4f70b"
+          ]
+        },
+        {
+          "id": "310b3173-3131-59c6-b680-d33e3f840315",
+          "conversation_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+          "type": "decision",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "이도현입니다. 플립사이드 서유나 커머스영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 장예린 실장이 합니다.",
+          "source_utterance_ids": [
+            "f7ad748d-6dc5-5bca-9167-2af8e47bd710"
+          ]
+        },
+        {
+          "id": "58ad636f-738f-50f0-9996-c1e3ee28f9e0",
+          "conversation_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+          "type": "promise",
+          "said_by": "me",
+          "content": "12월 4일까지 가상 주문 데이터와 CSV 필드 예시를 보내겠습니다.",
+          "source_utterance_ids": [
+            "b8f83173-62d9-5ac3-a2ec-690731fa4680"
+          ],
+          "owner": "me",
+          "due_at": "2026-12-04",
+          "status": "done",
+          "resolved_in": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31"
+        }
+      ]
+    },
+    {
+      "id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+      "customer_id": "bloom",
+      "kind": "call",
+      "title": "CSV 예시 수신 확인 및 검증 항목 정리",
+      "occurred_at": "2026-12-04T10:00:00+09:00",
+      "voice_analysis_job_id": "0723c2ce-3e0b-5239-b35a-57ca2b0a2237",
+      "voice_analysis_result": {
+        "speakers": [
+          {
+            "speaker": "A",
+            "role": "customer",
+            "speech_seconds": 49.0
+          },
+          {
+            "speaker": "me",
+            "role": "me",
+            "speech_seconds": 7.4
+          }
+        ],
+        "utterances": [
+          {
+            "id": "b64b5909-4eb6-5c0f-8d71-0e6fa8436c02",
+            "start": 0,
+            "end": 13.8,
+            "speaker": "A",
+            "role": "customer",
+            "text": "보내주신 가상 주문 데이터와 CSV 필드 예시를 잘 받았습니다. 반품 후 재구매가 같은 고객으로 잡히는지 확인하고 싶습니다."
+          },
+          {
+            "id": "01832b64-b61e-57e2-95c4-209cfcd5581f",
+            "start": 14.3,
+            "end": 20.5,
+            "speaker": "A",
+            "role": "customer",
+            "text": "중복 식별 정확도를 확인한 뒤 월 비용을 검토하겠습니다."
+          },
+          {
+            "id": "9f4bedfa-e309-5db1-b7d2-fb4a3e2bffa6",
+            "start": 21.0,
+            "end": 28.8,
+            "speaker": "A",
+            "role": "customer",
+            "text": "12월 중 샘플 검증을 끝내고 1월에 CRM 연동을 판단할 예정입니다."
+          },
+          {
+            "id": "ffb2abac-169e-5419-8924-b7c13afaea84",
+            "start": 29.3,
+            "end": 34.9,
+            "speaker": "A",
+            "role": "customer",
+            "text": "식별 규칙을 받으면 데이터팀에 검증을 맡기겠습니다."
+          },
+          {
+            "id": "eeae981a-9f94-5e27-aac2-b076c23ec557",
+            "start": 35.4,
+            "end": 51.0,
+            "speaker": "A",
+            "role": "customer",
+            "text": "이도현입니다. 플립사이드 서유나 커머스영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 장예린 실장이 합니다."
+          },
+          {
+            "id": "7900a95e-84fa-57d8-aa8c-ba4280c31de0",
+            "start": 51.5,
+            "end": 58.9,
+            "speaker": "me",
+            "role": "me",
+            "text": "12월 10일까지 반품·재구매 고객 식별 규칙 예시를 보내겠습니다."
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "00f8181c-2971-5297-9dd1-3be25758c9e9",
+          "conversation_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+          "type": "requirement",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "보내주신 가상 주문 데이터와 CSV 필드 예시를 잘 받았습니다. 반품 후 재구매가 같은 고객으로 잡히는지 확인하고 싶습니다.",
+          "source_utterance_ids": [
+            "b64b5909-4eb6-5c0f-8d71-0e6fa8436c02"
+          ]
+        },
+        {
+          "id": "e7c50990-c753-532e-a05b-bc39d935842d",
+          "conversation_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+          "type": "price_reaction",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "중복 식별 정확도를 확인한 뒤 월 비용을 검토하겠습니다.",
+          "source_utterance_ids": [
+            "01832b64-b61e-57e2-95c4-209cfcd5581f"
+          ]
+        },
+        {
+          "id": "50428f17-2540-57e1-8c0b-f7f6abad29cd",
+          "conversation_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+          "type": "purchase_timing",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "12월 중 샘플 검증을 끝내고 1월에 CRM 연동을 판단할 예정입니다.",
+          "source_utterance_ids": [
+            "9f4bedfa-e309-5db1-b7d2-fb4a3e2bffa6"
+          ]
+        },
+        {
+          "id": "203babea-6647-5de0-afa3-ca2b6a725821",
+          "conversation_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+          "type": "buying_signal",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "식별 규칙을 받으면 데이터팀에 검증을 맡기겠습니다.",
+          "source_utterance_ids": [
+            "ffb2abac-169e-5419-8924-b7c13afaea84"
+          ]
+        },
+        {
+          "id": "26e9de0e-1556-5f65-a908-d2f3368bb395",
+          "conversation_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+          "type": "decision",
+          "said_by": "7573912c-dbcb-5e17-90fc-9e09e15aabdf",
+          "content": "이도현입니다. 플립사이드 서유나 커머스영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 장예린 실장이 합니다.",
+          "source_utterance_ids": [
+            "eeae981a-9f94-5e27-aac2-b076c23ec557"
+          ]
+        },
+        {
+          "id": "f6334a35-58f3-5594-8936-bef4e3ee071a",
+          "conversation_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+          "type": "promise",
+          "said_by": "me",
+          "content": "12월 10일까지 반품·재구매 고객 식별 규칙 예시를 보내겠습니다.",
+          "source_utterance_ids": [
+            "7900a95e-84fa-57d8-aa8c-ba4280c31de0"
+          ],
+          "owner": "me",
+          "due_at": "2026-12-10",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+      "customer_id": "nova",
+      "kind": "call",
+      "title": "ERP 연동 검토 일정 확정 통화",
+      "occurred_at": "2026-12-07T10:00:00+09:00",
+      "voice_analysis_job_id": "a3f1dca0-77b8-5439-a6cd-ae886bd55979",
+      "voice_analysis_result": {
+        "speakers": [
+          {
+            "speaker": "A",
+            "role": "customer",
+            "speech_seconds": 44.6
+          },
+          {
+            "speaker": "me",
+            "role": "me",
+            "speech_seconds": 8.8
+          }
+        ],
+        "utterances": [
+          {
+            "id": "bbf736da-b162-54e7-87d1-8c762e418f1d",
+            "start": 0,
+            "end": 7.4,
+            "speaker": "A",
+            "role": "customer",
+            "text": "기술팀이 매출 동기화 실패 시 재처리 흐름을 확인하고 싶어 합니다."
+          },
+          {
+            "id": "80c4f62b-25d9-5b60-bf97-161a699557ec",
+            "start": 7.9,
+            "end": 15.5,
+            "speaker": "A",
+            "role": "customer",
+            "text": "시험 운영 범위는 연 3,000만 원 예산 안에서 결정하려고 합니다."
+          },
+          {
+            "id": "3d53ec83-996e-55a3-9164-d86df1996f3d",
+            "start": 16.0,
+            "end": 23.0,
+            "speaker": "A",
+            "role": "customer",
+            "text": "12월 기술 검토 후 1월 시험 운영 계획을 확정할 예정입니다."
+          },
+          {
+            "id": "5cde7767-6735-56f4-aaea-aac13bba4b1a",
+            "start": 23.5,
+            "end": 30.9,
+            "speaker": "A",
+            "role": "customer",
+            "text": "12월 10일 오후 2시 화상 미팅에 기술팀도 참석할 수 있습니다."
+          },
+          {
+            "id": "d7ef5314-95df-5941-84b6-107abb7adbb6",
+            "start": 31.4,
+            "end": 46.599999999999994,
+            "speaker": "A",
+            "role": "customer",
+            "text": "김민준입니다. 플립사이드 정수현 솔루션팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 윤하늘 이사가 합니다."
+          },
+          {
+            "id": "e9bb301f-cb53-57c6-a2ee-16566858b797",
+            "start": 47.099999999999994,
+            "end": 55.89999999999999,
+            "speaker": "me",
+            "role": "me",
+            "text": "그럼 12월 10일 오후 2시에 45분간 화상으로 재처리 흐름을 시연하겠습니다."
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "a0977da9-e592-5229-b2ef-3d9107269a23",
+          "conversation_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+          "type": "requirement",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "기술팀이 매출 동기화 실패 시 재처리 흐름을 확인하고 싶어 합니다.",
+          "source_utterance_ids": [
+            "bbf736da-b162-54e7-87d1-8c762e418f1d"
+          ]
+        },
+        {
+          "id": "fc0b6293-cd5f-5574-92f9-35818d7add56",
+          "conversation_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+          "type": "price_reaction",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "시험 운영 범위는 연 3,000만 원 예산 안에서 결정하려고 합니다.",
+          "source_utterance_ids": [
+            "80c4f62b-25d9-5b60-bf97-161a699557ec"
+          ]
+        },
+        {
+          "id": "780987ec-8fda-57cf-b211-95bbbdf20cf5",
+          "conversation_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+          "type": "purchase_timing",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "12월 기술 검토 후 1월 시험 운영 계획을 확정할 예정입니다.",
+          "source_utterance_ids": [
+            "3d53ec83-996e-55a3-9164-d86df1996f3d"
+          ]
+        },
+        {
+          "id": "e5155a0b-bfa9-5faa-8770-296d869e2b57",
+          "conversation_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+          "type": "buying_signal",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "12월 10일 오후 2시 화상 미팅에 기술팀도 참석할 수 있습니다.",
+          "source_utterance_ids": [
+            "5cde7767-6735-56f4-aaea-aac13bba4b1a"
+          ]
+        },
+        {
+          "id": "177c9256-cdc9-5ffd-88ba-0981c61d6463",
+          "conversation_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+          "type": "decision",
+          "said_by": "514ce275-e665-5e5a-8419-b386d5c65382",
+          "content": "김민준입니다. 플립사이드 정수현 솔루션팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 윤하늘 이사가 합니다.",
+          "source_utterance_ids": [
+            "d7ef5314-95df-5941-84b6-107abb7adbb6"
+          ]
+        },
+        {
+          "id": "a197b49f-9baf-5ab1-a6e8-41a6fb474c11",
+          "conversation_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+          "type": "promise",
+          "said_by": "me",
+          "content": "그럼 12월 10일 오후 2시에 45분간 화상으로 재처리 흐름을 시연하겠습니다.",
+          "source_utterance_ids": [
+            "e9bb301f-cb53-57c6-a2ee-16566858b797"
+          ],
+          "owner": "me",
+          "due_at": "2026-12-10",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+      "customer_id": "green",
+      "kind": "call",
+      "title": "설비 지표 시연 일정 확정 통화",
+      "occurred_at": "2026-12-07T16:00:00+09:00",
+      "voice_analysis_job_id": "fac3ca7a-368a-5ab8-b85e-9c130a77cece",
+      "voice_analysis_result": {
+        "speakers": [
+          {
+            "speaker": "A",
+            "role": "customer",
+            "speech_seconds": 42.0
+          },
+          {
+            "speaker": "me",
+            "role": "me",
+            "speech_seconds": 8.4
+          }
+        ],
+        "utterances": [
+          {
+            "id": "cf80f601-7fe4-526b-894e-451a793bfed7",
+            "start": 0,
+            "end": 6.8,
+            "speaker": "A",
+            "role": "customer",
+            "text": "1공장 교대별 가동률과 불량률을 시연에서 같이 보고 싶습니다."
+          },
+          {
+            "id": "96a1568e-04e4-506c-bdc5-6e7f5294aa45",
+            "start": 7.3,
+            "end": 13.5,
+            "speaker": "A",
+            "role": "customer",
+            "text": "1단계 비용과 추후 확장 비용을 각자 결재할 예정입니다."
+          },
+          {
+            "id": "ae1863e4-a867-55c8-8fc4-ef8e8ec7fef7",
+            "start": 14.0,
+            "end": 20.2,
+            "speaker": "A",
+            "role": "customer",
+            "text": "12월 시연을 보고 1월 1공장 적용 여부를 결정합니다."
+          },
+          {
+            "id": "9239bc7c-48a6-527f-b9da-42bc02b2be6d",
+            "start": 20.7,
+            "end": 27.9,
+            "speaker": "A",
+            "role": "customer",
+            "text": "12월 11일 오전 10시에 오지훈 본부장과 함께 참석하겠습니다."
+          },
+          {
+            "id": "6b7f5a11-b178-57e5-8f26-f5852d4fdff7",
+            "start": 28.4,
+            "end": 44.0,
+            "speaker": "A",
+            "role": "customer",
+            "text": "박서연입니다. 플립사이드 한도윤 제조영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 오지훈 본부장이 합니다."
+          },
+          {
+            "id": "a95c9539-fe29-532a-bc13-c0af541459be",
+            "start": 44.5,
+            "end": 52.9,
+            "speaker": "me",
+            "role": "me",
+            "text": "12월 11일 오전 10시에 30분간 화상으로 교대별 지표를 시연하겠습니다."
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "74822d32-c0b3-55d2-8813-5c24459380cc",
+          "conversation_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+          "type": "requirement",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "1공장 교대별 가동률과 불량률을 시연에서 같이 보고 싶습니다.",
+          "source_utterance_ids": [
+            "cf80f601-7fe4-526b-894e-451a793bfed7"
+          ]
+        },
+        {
+          "id": "0671c83e-77b4-554e-8bda-cfd382e273a8",
+          "conversation_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+          "type": "price_reaction",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "1단계 비용과 추후 확장 비용을 각자 결재할 예정입니다.",
+          "source_utterance_ids": [
+            "96a1568e-04e4-506c-bdc5-6e7f5294aa45"
+          ]
+        },
+        {
+          "id": "0321bae1-d206-5899-aa5d-c9241ce534ec",
+          "conversation_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+          "type": "purchase_timing",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "12월 시연을 보고 1월 1공장 적용 여부를 결정합니다.",
+          "source_utterance_ids": [
+            "ae1863e4-a867-55c8-8fc4-ef8e8ec7fef7"
+          ]
+        },
+        {
+          "id": "edc89580-5f36-5060-8f63-574a409361e9",
+          "conversation_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+          "type": "buying_signal",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "12월 11일 오전 10시에 오지훈 본부장과 함께 참석하겠습니다.",
+          "source_utterance_ids": [
+            "9239bc7c-48a6-527f-b9da-42bc02b2be6d"
+          ]
+        },
+        {
+          "id": "0d520262-8c16-56d2-883d-7a94d762654d",
+          "conversation_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+          "type": "decision",
+          "said_by": "9c72c02d-b36c-55b9-a01b-6c211559db40",
+          "content": "박서연입니다. 플립사이드 한도윤 제조영업팀 매니저에게 먼저 연락 주시면 저와 연결해 주실 거예요. 내부 최종 결정은 오지훈 본부장이 합니다.",
+          "source_utterance_ids": [
+            "6b7f5a11-b178-57e5-8f26-f5852d4fdff7"
+          ]
+        },
+        {
+          "id": "1a10add3-63c8-5cc5-8226-5bf3e06d314c",
+          "conversation_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+          "type": "promise",
+          "said_by": "me",
+          "content": "12월 11일 오전 10시에 30분간 화상으로 교대별 지표를 시연하겠습니다.",
+          "source_utterance_ids": [
+            "a95c9539-fe29-532a-bc13-c0af541459be"
+          ],
+          "owner": "me",
+          "due_at": "2026-12-11",
+          "status": "open"
+        }
+      ]
+    }
+  ],
+  "introduction_paths": [
+    {
+      "customer_id": "nova",
+      "people": [
+        "이지원",
+        "정수현 솔루션팀 매니저",
+        "김민준",
+        "윤하늘 이사"
+      ],
+      "evidence": {
+        "interaction_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+        "utterance_id": "64871218-3b0e-5740-92ee-248df2c9d285"
+      }
+    },
+    {
+      "customer_id": "green",
+      "people": [
+        "이지원",
+        "한도윤 제조영업팀 매니저",
+        "박서연",
+        "오지훈 본부장"
+      ],
+      "evidence": {
+        "interaction_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+        "utterance_id": "e333c360-502f-55b4-87d5-e09aac681651"
+      }
+    },
+    {
+      "customer_id": "bloom",
+      "people": [
+        "이지원",
+        "서유나 커머스영업팀 매니저",
+        "이도현",
+        "장예린 실장"
+      ],
+      "evidence": {
+        "interaction_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+        "utterance_id": "f7ad748d-6dc5-5bca-9167-2af8e47bd710"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "8e918ee0-d2de-5d8c-af57-d52ebb2a742b",
+      "customer_id": "nova",
+      "status": "todo",
+      "title": "ERP 연동 사례와 데이터 매핑 표 전달",
+      "due_on": "2026-12-08",
+      "evidence": {
+        "interaction_id": "94db4a39-e1ac-5a13-b1b1-ff0bf5883009",
+        "fact_id": "b4bf7485-67b6-56ce-8520-780c7da48424",
+        "utterance_id": "f9b1c01b-4495-583d-9871-79b4ea217ea9"
+      }
+    },
+    {
+      "id": "47d02c99-25f5-5b1d-b131-966ba0422119",
+      "customer_id": "green",
+      "status": "todo",
+      "title": "생산 대시보드 단계별 견적 전달",
+      "due_on": "2026-12-09",
+      "evidence": {
+        "interaction_id": "fb387577-1506-5fa3-95e9-b2d7481f6650",
+        "fact_id": "d9b053e9-1d26-5fda-836f-dc77802cd7ad",
+        "utterance_id": "1af871a7-fdde-5f62-b22d-8bc93f7343b2"
+      }
+    },
+    {
+      "id": "59fa0b41-74e3-5195-b014-ac779b9b8b37",
+      "customer_id": "bloom",
+      "status": "done",
+      "title": "가상 주문 데이터와 CSV 필드 예시 전달",
+      "due_on": "2026-12-04",
+      "evidence": {
+        "interaction_id": "823dacef-43b0-51aa-9f0a-9fcd7e50ecb7",
+        "fact_id": "58ad636f-738f-50f0-9996-c1e3ee28f9e0",
+        "utterance_id": "b8f83173-62d9-5ac3-a2ec-690731fa4680"
+      },
+      "completion_evidence": {
+        "interaction_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+        "utterance_id": "b64b5909-4eb6-5c0f-8d71-0e6fa8436c02"
+      }
+    },
+    {
+      "id": "326779b7-814e-574d-b8bf-62ace629cb9f",
+      "customer_id": "bloom",
+      "status": "todo",
+      "title": "반품·재구매 고객 식별 예시 전달",
+      "due_on": "2026-12-10",
+      "evidence": {
+        "interaction_id": "5de8aa5d-6d20-5569-af3d-d4aa150f9a31",
+        "fact_id": "f6334a35-58f3-5594-8936-bef4e3ee071a",
+        "utterance_id": "7900a95e-84fa-57d8-aa8c-ba4280c31de0"
+      }
+    },
+    {
+      "id": "745d9011-7bac-508d-8a8b-be270994eb25",
+      "customer_id": "nova",
+      "status": "scheduled",
+      "title": "ERP 연동 기술 검토",
+      "due_on": "2026-12-10",
+      "evidence": {
+        "interaction_id": "d635fbda-fc0a-57a7-bd49-bb10b8fa8ac4",
+        "fact_id": "a197b49f-9baf-5ab1-a6e8-41a6fb474c11",
+        "utterance_id": "e9bb301f-cb53-57c6-a2ee-16566858b797"
+      },
+      "calendar_event_id": "32ee41e4-25f7-5f02-bc28-0fe88eba61ad"
+    },
+    {
+      "id": "6a0e5694-6b6d-54c4-8939-35f436c5357e",
+      "customer_id": "green",
+      "status": "scheduled",
+      "title": "생산 대시보드 시연",
+      "due_on": "2026-12-11",
+      "evidence": {
+        "interaction_id": "6fa5b2e3-32fb-52fb-a35f-3170f498567c",
+        "fact_id": "1a10add3-63c8-5cc5-8226-5bf3e06d314c",
+        "utterance_id": "a95c9539-fe29-532a-bc13-c0af541459be"
+      },
+      "calendar_event_id": "7328feb5-e05e-5a3d-945b-156c05999ba3"
+    }
+  ],
+  "calendar_events": [
+    {
+      "id": "32ee41e4-25f7-5f02-bc28-0fe88eba61ad",
+      "action_id": "745d9011-7bac-508d-8a8b-be270994eb25",
+      "customer_id": "nova",
+      "title": "ERP 연동 기술 검토",
+      "kind": "video_meeting",
+      "start_at": "2026-12-10T14:00:00+09:00",
+      "end_at": "2026-12-10T14:45:00+09:00",
+      "location": "Flipside 화상 미팅",
+      "attendees": [
+        "김민준",
+        "노바테크 기술팀",
+        "이지원"
+      ]
+    },
+    {
+      "id": "7328feb5-e05e-5a3d-945b-156c05999ba3",
+      "action_id": "6a0e5694-6b6d-54c4-8939-35f436c5357e",
+      "customer_id": "green",
+      "title": "생산 대시보드 시연",
+      "kind": "video_meeting",
+      "start_at": "2026-12-11T10:00:00+09:00",
+      "end_at": "2026-12-11T10:30:00+09:00",
+      "location": "Flipside 화상 미팅",
+      "attendees": [
+        "박서연",
+        "오지훈 본부장",
+        "이지원"
+      ]
+    }
+  ]
+}
