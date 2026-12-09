@@ -1,3 +1,4 @@
+import { recommendationEvidence } from "./model";
 import { Fragment, useId, type ReactNode, type CSSProperties } from "react";
 import { DEFAULT_COLUMNS, columnLabel, extraName } from "./customerColumns";
 import {
@@ -217,6 +218,7 @@ export function ActionRow({
 }) {
   const { s, update, open, notify } = useStore();
   const c = s.customers.find((c) => c.id === r.customer)!;
+  const evidence = recommendationEvidence(r);
   const done = s.done.includes(r.id),
     confirmed = s.confirmed.includes(r.id),
     late = r.dueDate < s.clock.slice(0, 10);
@@ -237,7 +239,7 @@ export function ActionRow({
         {done && <Check size={13} />}
       </button>
       <div className="action-main">
-        <div className="action-title">{r.fields.promise}</div>
+        <div className="action-title">{r.actionTitle ?? r.fields.promise}</div>
         <div className="meta">
           <span
             className={`tiny-logo logo-${c.id === "nova" ? 0 : c.id === "green" ? 1 : 2}`}
@@ -252,9 +254,9 @@ export function ActionRow({
         {full && (
           <>
             <blockquote>
-              “{r.fields.promise} 부탁드립니다.”
+              “{evidence.text}”
               <small>
-                {r.date} {r.kind} · 01:32
+                {r.date} {r.kind} · {evidence.time}
               </small>
             </blockquote>
             <p className="muted">
@@ -267,7 +269,7 @@ export function ActionRow({
               </button>
               <button
                 className="btn primary"
-                disabled={confirmed}
+                disabled={confirmed || done}
                 onClick={() => {
                   update((s) => ({
                     ...s,

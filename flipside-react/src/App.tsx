@@ -523,7 +523,7 @@ export function Shell({ guest, children }: { guest?: string; children?: ReactNod
           ) : page === "actions" ? (
             <ActionsPage />
           ) : page === "calendar" ? (
-            <CalendarPage />
+            <CalendarPage key={s.demoDataset} />
           ) : page === "meeting" ? (
             <Suspense fallback={null}>
               <MeetingPage />

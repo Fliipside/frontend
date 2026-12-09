@@ -81,3 +81,44 @@ test("record source keys deduplicate and invalid customers are rejected", () => 
     null,
   );
 });
+
+test("the account sample connects only matching customers to its conversations and scheduled meetings", async () => {
+  const { applyAccountDemo } = await import("./accountDemo");
+  const { memberState, recommendationEvidence, transcript } = await import("./model");
+  const state = memberState();
+  const serverCustomers = initialState().customers.slice(0, 3).map((customer, index) => ({
+    ...customer,
+    id: String(index + 100),
+    email: ["erp@nova.example", "operations@green.example", "service-planning@bloom.example"][index],
+  }));
+  assert.equal(applyAccountDemo(state, serverCustomers.slice(1)), state);
+  const seeded = applyAccountDemo({ ...state, customers: serverCustomers }, serverCustomers);
+  assert.equal(visibleRecords(seeded).filter((record) => record.kind === "미팅").length, 3);
+  assert.equal(visibleRecords(seeded).filter((record) => record.kind === "통화").length, 3);
+  assert.equal(seeded.records.filter((record) => !seeded.done.includes(record.id) && !seeded.confirmed.includes(record.id)).length, 3);
+  assert.equal(seeded.done.length, 1);
+  assert.equal(seeded.confirmed.length, 2);
+  assert.equal(seeded.meetings.length, 2);
+  assert.equal(new Set(seeded.records.map((record) => record.introPath?.[1])).size, 3);
+  for (const record of seeded.records) {
+    assert.equal(transcript(record).length, 6);
+    assert.ok(transcript(record).includes(recommendationEvidence(record)));
+  }
+  for (const meeting of seeded.meetings) {
+    const record = seeded.records.find((record) => record.id === meeting.actionRecordId)!;
+    assert.equal(record.actionTitle, meeting.title);
+    assert.equal(record.customer, meeting.customer);
+    assert.equal(record.dueDate, meeting.date);
+  }
+  assert.equal(applyAccountDemo(seeded, serverCustomers), seeded);
+});
+
+test("people are shown by name and title and addressed naturally", async () => {
+  const { splitPerson, honorific } = await import("./model");
+  assert.deepEqual(splitPerson("정수현 솔루션팀 매니저"), { name: "정수현", title: "솔루션팀 매니저" });
+  assert.deepEqual(splitPerson("김민준"), { name: "김민준", title: "" });
+  assert.equal(honorific("정수현 솔루션팀 매니저"), "정수현 매니저님");
+  assert.equal(honorific("윤하늘 이사"), "윤하늘 이사님");
+  assert.equal(honorific("오지훈 본부장"), "오지훈 본부장님");
+  assert.equal(honorific("김민준"), "김민준 님");
+});

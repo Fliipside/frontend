@@ -13,6 +13,7 @@ import {
   sessionRejected,
   type User,
 } from "./auth";
+import { applyAccountDemo } from "./accountDemo";
 import { fromServer, listCustomers } from "./customerApi";
 export type Modal = { type: string; id?: string; tab?: string };
 type Store = {
@@ -98,7 +99,7 @@ export function Provider({ children }: { children: ReactNode }) {
           // Customers added while this list was on its way stay, whether or not the list already has them.
           const listed = r.data.customers.map(fromServer);
           const ids = new Set(listed.map((c) => c.id));
-          return { ...prev, customers: [...listed, ...prev.customers.filter((c) => !ids.has(c.id))] };
+          return applyAccountDemo({ ...prev, customers: [...listed, ...prev.customers.filter((c) => !ids.has(c.id))] }, listed);
         });
       else if (r.code === "UNAUTHORIZED" || r.code === "INACTIVE_USER") {
         saveSession(null);
