@@ -310,8 +310,8 @@ export function ActionsPage() {
       (tab === "완료"
         ? s.done.includes(r.id)
         : tab === "일정 확정"
-          ? s.confirmed.includes(r.id)
-          : !s.done.includes(r.id)),
+          ? !s.done.includes(r.id) && s.confirmed.includes(r.id)
+          : !s.done.includes(r.id) && !s.confirmed.includes(r.id)),
   );
   return (
     <>
@@ -433,7 +433,7 @@ export function CalendarPage() {
   const events = [
     ...s.meetings.map((m) => ({ ...m, kind: "미팅" })),
     ...visibleRecords(s)
-      .filter((r) => s.confirmed.includes(r.id))
+      .filter((r) => s.confirmed.includes(r.id) && !s.meetings.some((meeting) => meeting.actionRecordId === r.id))
       .map((r) => ({
         id: r.id,
         customer: r.customer,

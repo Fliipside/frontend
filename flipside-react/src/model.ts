@@ -18,6 +18,7 @@ export type Fields = {
   signal: string;
   decision: string;
 };
+type TranscriptLine = { time: string; speaker: string; text: string };
 export type RecordItem = {
   id: string;
   customer: string;
@@ -32,6 +33,10 @@ export type RecordItem = {
   client: string;
   confirmed: boolean;
   sourceKey?: string;
+  lines?: TranscriptLine[];
+  actionTitle?: string;
+  actionEvidence?: TranscriptLine;
+  introPath?: string[];
 };
 export type Meeting = {
   id: string;
@@ -41,6 +46,7 @@ export type Meeting = {
   start: string;
   end: string;
   place: string;
+  actionRecordId?: string;
 };
 export type History = {
   id: string;
@@ -52,6 +58,7 @@ export type History = {
   scope: Scope;
 };
 export type State = {
+  demoDataset?: string;
   customers: Customer[];
   records: RecordItem[];
   meetings: Meeting[];
@@ -83,6 +90,16 @@ export const decisions: Record<string, string> = {
   atlas: "이정우 CTO",
 };
 export const uid = () => crypto.randomUUID();
+// People come as "이름 직함" ("정수현 솔루션팀 매니저", "윤하늘 이사") or just a name.
+export function splitPerson(label: string) {
+  const [name = "", ...title] = label.trim().split(/\s+/);
+  return { name, title: title.join(" ") };
+}
+// How a sentence addresses them: "정수현 매니저님", "윤하늘 이사님", or "김민준 님".
+export function honorific(label: string) {
+  const { name, title } = splitPerson(label);
+  return title ? `${name} ${title.split(" ").at(-1)}님` : `${name} 님`;
+}
 export function fieldsFor(c: Customer, scenario = "initial"): Fields {
   const fields = {
     need: c.need,
@@ -184,6 +201,7 @@ export function visibleRecords(s: State, customer?: string) {
   return s.records.filter(
     (r) =>
       (s.viewer === "me" || r.scope === "team") &&
+      s.customers.some((c) => c.id === r.customer) &&
       (!customer || r.customer === customer),
   );
 }
@@ -200,7 +218,7 @@ export function latest(s: State, c: string) {
   )[0];
 }
 export function transcript(r: RecordItem) {
-  return [
+  return r.lines ?? [
     {
       time: "00:12",
       speaker: r.self,
@@ -227,6 +245,9 @@ export function transcript(r: RecordItem) {
       text: `${r.fields.decision}. 기술 검토는 정수현 님과 이어가겠습니다.`,
     },
   ];
+}
+export function recommendationEvidence(r: RecordItem) {
+  return r.actionEvidence ?? transcript(r)[3];
 }
 export function answer(s: State, c: string, q: string) {
   const r = latest(s, c);

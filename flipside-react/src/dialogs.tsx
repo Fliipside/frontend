@@ -1,3 +1,4 @@
+import { recommendationEvidence } from "./model";
 import {
   Fragment,
   useEffect,
@@ -38,6 +39,8 @@ import {
   uid,
   validateMeeting,
   decisions,
+  honorific,
+  splitPerson,
   type RecordItem,
   type Scope,
   type Meeting,
@@ -195,15 +198,16 @@ function Content() {
     case "evidence": {
       const r = visibleRecords(s).find((r) => r.id === id);
       if (!r) return <Empty>확인할 수 있는 기록이 없어요.</Empty>;
+      const evidence = recommendationEvidence(r);
       return (
         <>
           <Badge>AI NEXT ACTION</Badge>
-          <h3 className="dialog-subtitle">{r.fields.promise}</h3>
+          <h3 className="dialog-subtitle">{r.actionTitle ?? r.fields.promise}</h3>
           <div className="transcript-row">
             <span>
-              {r.client} · {r.date} · 01:32
+              {evidence.speaker} · {r.date} · {evidence.time}
             </span>
-            <p>“{transcript(r)[3].text}”</p>
+            <p>“{evidence.text}”</p>
           </div>
           <div className="info-note">
             <Sparkles size={18} />
@@ -217,7 +221,7 @@ function Content() {
             </button>
             <button
               className="btn primary"
-              disabled={s.confirmed.includes(r.id)}
+              disabled={s.done.includes(r.id) || s.confirmed.includes(r.id)}
               onClick={() => {
                 update((s) => ({
                   ...s,
@@ -353,7 +357,8 @@ function Content() {
     case "person": {
       const r = latest(s, id!);
       if (!r) return <Empty>현재 보기에서 확인할 접점이 없어요.</Empty>;
-      const decision = decisions[id!] || r.client;
+      const decision = r.introPath?.[3] ?? (decisions[id!] || r.client);
+      const introducer = r.introPath?.[1] ?? "정수현";
       return (
         <>
           <p className="dialog-description">
@@ -362,27 +367,28 @@ function Content() {
           {modal.type === "intro" ? (
             <>
               <div className="intro-path">
-                {[r.self, "정수현", r.client, decision].map((n, i) => (
-                  <div key={n}>
-                    <Avatar name={n} index={i} />
-                    <b>{n}</b>
-                    <small>
-                      {
-                        [
-                          "영업 담당",
-                          "기술 검토",
-                          "고객 접점",
-                          "의사결정 관련",
-                        ][i]
-                      }
-                    </small>
-                    {i < 3 && <ArrowRight size={16} />}
-                  </div>
-                ))}
+                {[r.self, introducer, r.client, decision].map((n, i) => {
+                  // The introducer and decision maker show their name, with their title as the role.
+                  const { name, title } = i === 1 || i === 3 ? splitPerson(n) : { name: n, title: "" };
+                  const role = [
+                    "영업 담당",
+                    title || "기술 검토",
+                    "고객 접점",
+                    title ? `${title}(최종 결정)` : "의사결정 관련",
+                  ][i];
+                  return (
+                    <div key={n}>
+                      <Avatar name={name} index={i} />
+                      <b>{name}</b>
+                      <small>{role}</small>
+                      {i < 3 && <ArrowRight size={16} />}
+                    </div>
+                  );
+                })}
               </div>
               <div className="info-note">
-                정수현 님에게 기술 검토 맥락을 확인하고, {r.client} 님을 통해{" "}
-                {decision} 님과의 미팅을 요청해보세요. 실제 소개 가능 여부와
+                {honorific(introducer)}에게 검토 맥락을 확인하고, {honorific(r.client)}을 통해{" "}
+                {honorific(decision)}과의 미팅을 요청해보세요. 실제 소개 가능 여부와
                 최종 권한은 확인이 필요해요.
               </div>
             </>
