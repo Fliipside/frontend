@@ -10,35 +10,25 @@ import {
   Settings,
   Search,
   Bell,
-  Plus,
-  ChevronDown,
-  ArrowRight,
-  ArrowUpRight,
   ChevronRight,
   Command,
-  Mic,
   Check,
-  ShieldCheck,
-  CircleHelp,
   Download,
   Calendar,
   Sun,
   Menu,
   X,
   Lock,
+  Mic,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { Provider, useStore } from "./store";
-import { visibleRecords, visibleHistory } from "./model";
+import { visibleRecords, visibleHistory, durationMinutes, dateKey } from "./model";
 import {
   Badge,
   Avatar,
   Head,
-  CardHead,
-  Orb,
-  ActionRow,
-  CustomerTable,
-  Timeline,
-  MiniChart,
   Empty,
 } from "./ui";
 import {
@@ -50,6 +40,7 @@ import {
   SettingsPage,
 } from "./pages";
 import Dialogs from "./dialogs";
+import { MicIcon, VideoIcon } from "./overviewIcons";
 import AuthPage from "./AuthPage";
 // The call SDK is large, so it loads only when a meeting page opens.
 const MeetingPage = lazy(() => import("./MeetingPage"));
@@ -63,18 +54,45 @@ export const navigation = [
   { id: "calendar", label: "캘린더", icon: CalendarDays },
   { id: "meeting", label: "화상 미팅", icon: Video },
 ];
+const WEEKDAYS = "일월화수목금토";
+// The overview: a video meeting card and a recording card above the latest records.
+// Clicking a card picks it (it turns blue) and narrows the list to meetings or calls;
+// clicking it again shows every record. "시작하기" opens that card's page.
 function Dashboard() {
-  const { s, open, go, user } = useStore();
-  const [filter, setFilter] = useState("전체");
-  const records = visibleRecords(s),
-    pending = records.filter((r) => !s.done.includes(r.id));
-  const upcoming = s.meetings
-    .filter((m) => `${m.date}T${m.start}` >= s.clock)
-    .toSorted((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
-  const c = s.customers.find((c) => c.id === upcoming?.customer);
-  const shared = records.filter((r) => r.scope === "team").length;
-  const stages = ["관계 형성", "제안 검토", "협상 중"];
-
+  const { s, go, user } = useStore();
+  const [picked, setPicked] = useState<"미팅" | "통화" | null>(null);
+  const records = visibleRecords(s)
+    .filter((r) => !picked || r.kind === picked)
+    .toSorted((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
+  const card = (
+    kind: "미팅" | "통화",
+    title: string,
+    text: string,
+    icon: ReactNode,
+    page: string,
+  ) => (
+    <div
+      className={`overview-start-card ${picked === kind ? "picked" : ""}`}
+      onClick={() => setPicked(picked === kind ? null : kind)}
+    >
+      <button className="overview-start-main" aria-pressed={picked === kind}>
+        <span className="overview-tile">{icon}</span>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </button>
+      <button
+        className="overview-start-button"
+        onClick={(e) => {
+          e.stopPropagation();
+          go(page);
+        }}
+      >
+        시작하기
+        <ChevronRight size={16} />
+      </button>
+    </div>
+  );
   return (
     <>
       <Head
@@ -83,258 +101,80 @@ function Dashboard() {
       >
         <span className="today">
           <CalendarDays size={15} />
-          {s.clock.slice(0, 10).replaceAll("-", ". ")}
+          {dateKey(new Date()).replaceAll("-", ". ")}
         </span>
-        <button className="btn primary" onClick={() => open("record")}>
-          <Plus size={17} />새 대화 기록
-        </button>
       </Head>
-      <div className="hero-layout">
-        <section className="hero">
-          <div className="hero-text">
-            <div className="hero-eyebrow">
-              <span className="spark-square">
-                <Sparkles size={13} />
-              </span>{" "}
-              YOUR RELATIONSHIP COPILOT
-            </div>
-            <h2>
-              좋은 관계의 다음에는,
-              <br />
-              <strong>새로운 기회가 있어요.</strong>
-            </h2>
-            <p>
-              오늘 이어가면 좋을 관계 <b>{pending.length}건</b>을 찾았어요.
-              <br />
-              다음 대화의 시작, Flipside와 함께 준비하세요.
-            </p>
-            <button onClick={() => go("actions")}>
-              오늘의 추천 확인하기 <ArrowUpRight size={17} />
-            </button>
-            <div className="hero-bottom">
-              <span className="live-dot" />
-              대화의 맥락을 이해하고 연결하고 있어요
-            </div>
-          </div>
-          <Orb />
-        </section>
-        <section className="card upcoming">
-          <CardHead title="다가오는 미팅">
-            <button
-              className="icon-button"
-              onClick={() => go("calendar")}
-              aria-label="캘린더 열기"
-            >
-              <ArrowUpRight size={17} />
-            </button>
-          </CardHead>
-          {upcoming ? (
-            <>
-              <div className="meeting-intro">
-                <div className="calendar-object">
-                  <span>{Number(upcoming.date.slice(5, 7))}월</span>
-                  <strong>{Number(upcoming.date.slice(8))}</strong>
-                  <i />
-                  <i />
-                </div>
-                <div>
-                  <Badge tone="blue">
-                    {upcoming.date === s.clock.slice(0, 10)
-                      ? "오늘의 일정"
-                      : upcoming.date}
-                  </Badge>
-                  <div className="meeting-time">
-                    {upcoming.start}
-                    <span> — {upcoming.end}</span>
-                  </div>
-                  <p>{upcoming.place}</p>
-                </div>
-              </div>
-              <h3>{upcoming.title}</h3>
-              <div className="meeting-people">
-                <div className="avatar-stack">
-                  <Avatar name="이지원" />
-                  <Avatar name={c?.person || "고객"} index={1} />
-                  <Avatar name="정수현" index={2} />
-                </div>
-                <span>{c?.person} 외 2명</span>
-                <button
-                  className="text-button"
-                  onClick={() => open("meeting-detail", upcoming.id)}
-                >
-                  일정 상세
-                  <ChevronRight size={13} />
+      <div className="overview-start">
+        {card("미팅", "화상 미팅 시작", "고객과 화상으로 만나고, 초대코드로 바로 연결해요.", <VideoIcon />, "meeting")}
+        {card("통화", "녹음 시작", "대화를 녹음하고 핵심을 정리해요.", <MicIcon />, "records")}
+      </div>
+      <section className="overview-recent">
+        <div className="overview-recent-head">
+          <h2>{picked === "미팅" ? "화상 미팅 기록" : picked === "통화" ? "녹음 기록" : "최근 기록"}</h2>
+          <button className="text-button" onClick={() => go("records")}>
+            전체 보기
+            <ChevronRight size={15} />
+          </button>
+        </div>
+        {records.length ? (
+          <ul className="card overview-recent-list">
+            {records.map((r) => (
+              <li key={r.id}>
+                <button onClick={() => go("records")}>
+                  <span className="overview-recent-icon">
+                    {r.kind === "미팅" ? <Video size={17} /> : <Mic size={17} />}
+                  </span>
+                  <strong>{r.title}</strong>
+                  <span className="overview-recent-meta">
+                    {r.date.replaceAll("-", ".")} ({WEEKDAYS[new Date(`${r.date}T12:00`).getDay()]})
+                    <i>·</i>
+                    {durationMinutes(r.duration)}
+                  </span>
+                  <span className="overview-recent-tags">
+                    <Badge tone="blue">{r.kind === "미팅" ? "고객 미팅" : "고객 통화"}</Badge>
+                    <Badge tone="gray">
+                      {s.customers.find((c) => c.id === r.customer)?.name}
+                    </Badge>
+                  </span>
+                  <span className="overview-recent-go">
+                    분석 보기
+                    <ChevronRight size={14} />
+                  </span>
                 </button>
-              </div>
-              <button
-                className="btn briefing-button"
-                onClick={() => open("briefing", upcoming.customer)}
-              >
-                <Sparkles size={15} />
-                AI 미팅 브리핑
-                <ArrowRight size={16} />
-              </button>
-            </>
-          ) : (
-            <Empty>
-              예정된 미팅이 없어요.
-              <button className="btn" onClick={() => open("meeting")}>
-                미팅 등록
-              </button>
-            </Empty>
-          )}
-        </section>
-      </div>
-      <div className="metrics">
-        {[
-          {
-            title: "연결된 고객",
-            value: s.customers.length,
-            unit: "곳",
-            icon: Users,
-            tag: "함께 성장하는 관계",
-            tone: "blue",
-            values: [14, 20, 18, 29, 32, 28, 40],
-          },
-          {
-            title: "기억한 대화",
-            value: records.length,
-            unit: "건",
-            icon: AudioLines,
-            tag: `팀 공유 ${shared}건`,
-            tone: "purple",
-            values: [9, 19, 10, 32, 24, 46, 58],
-          },
-          {
-            title: "오늘의 다음 행동",
-            value: pending.length,
-            unit: "건",
-            icon: Sparkles,
-            tag: `확정된 일정 ${s.confirmed.filter((id) => records.some((r) => r.id === id)).length}건`,
-            tone: "orange",
-            values: [52, 38, 54, 31, 42, 27, 20],
-          },
-          {
-            title: "축적한 관계 기억",
-            value: records.length * 6,
-            unit: "개",
-            icon: Network,
-            tag: "대화에서 찾은 6가지 핵심",
-            tone: "green",
-            values: [7, 19, 17, 31, 37, 53, 72],
-          },
-        ].map((m, i) => (
-          <button
-            key={m.title}
-            className="card metric"
-            onClick={() =>
-              go(["customers", "records", "actions", "network"][i])
-            }
-          >
-            <div className="metric-top">
-              <span>{m.title}</span>
-              <span className={`metric-icon ${m.tone}`}>
-                <m.icon size={17} />
-              </span>
-            </div>
-            <div className="metric-data">
-              <div>
-                <strong>{String(m.value).padStart(2, "0")}</strong>
-                <span>{m.unit}</span>
-              </div>
-              <MiniChart
-                values={m.values}
-                color={i === 3 ? "#45a894" : i === 2 ? "#64a5fa" : "#2375ff"}
-              />
-            </div>
-            <div className="metric-bottom">
-              <span className={`trend ${m.tone}`}>
-                <ArrowUpRight size={12} />
-                {i === 3 ? "자동 추출" : "실시간"}
-              </span>
-              <span>{m.tag}</span>
-            </div>
-          </button>
-        ))}
-      </div>
-      <div className="dashboard-mid">
-        <section className="card action-card">
-          <CardHead
-            title="지금, 이어갈 관계"
-            sub="대화 속 약속을 다음 행동으로 연결했어요."
-          >
-            <button className="text-button" onClick={() => go("actions")}>
-              전체 보기
-              <ChevronRight size={14} />
-            </button>
-          </CardHead>
-          <div className="action-summary">
-            <Sparkles size={16} />
-            <b>{pending.length}개의 기회</b>가 다음 대화를 기다리고 있어요.
-            <span>AI 추천</span>
-          </div>
-          {pending.slice(0, 3).map((r) => (
-            <ActionRow key={r.id} r={r} />
-          ))}
-          {!pending.length && <Empty>모든 후속 행동을 완료했어요.</Empty>}
-          <div className="card-note">
-            <ShieldCheck size={14} />
-            모든 추천은 실제 대화의 근거와 함께 제공돼요.
-          </div>
-        </section>
-        <section className="card recent-card">
-          <CardHead title="관계의 최근 흐름">
-            <button
-              className="icon-button"
-              onClick={() => go("records")}
-              aria-label="모든 대화 보기"
-            >
-              <ArrowUpRight size={16} />
-            </button>
-          </CardHead>
-          <Timeline limit={3} />
-          <button className="timeline-more" onClick={() => go("records")}>
-            모든 대화 기록 보기
-            <ArrowRight size={14} />
-          </button>
-        </section>
-      </div>
-      <div className="dashboard-customer-section">
-        <section className="card customer-card">
-          <CardHead title="나의 고객">
-            <button className="text-button" onClick={() => go("customers")}>
-              고객 관리
-              <ArrowUpRight size={14} />
-            </button>
-          </CardHead>
-          <div className="tabs compact">
-            {["전체", ...stages].map((v) => (
-              <button
-                className={filter === v ? "active" : ""}
-                key={v}
-                onClick={() => setFilter(v)}
-              >
-                {v}
-                {v === "전체" && <span>{s.customers.length}</span>}
-              </button>
+              </li>
             ))}
+          </ul>
+        ) : (
+          <div className="card">
+            <Empty>아직 기록이 없어요.</Empty>
           </div>
-          <CustomerTable
-            customers={s.customers.filter(
-              (c) => filter === "전체" || c.stage === filter,
-            )}
-          />
-        </section>
-
-      </div>
+        )}
+      </section>
     </>
   );
 }
+const SIDEBAR_COLLAPSED = "flipside-sidebar-collapsed";
 // The app frame. A guest in a call (`guest` = their nickname) gets the same frame around the call,
 // but everything except the meeting is locked and only says that it needs signing in.
 export function Shell({ guest, children }: { guest?: string; children?: ReactNode }) {
   const { s, update, page, go, open, toast, user, notify } = useStore();
   const [menu, setMenu] = useState(false);
+  // Remembered per browser; storage can be blocked, so it falls back to expanded.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED, collapsed ? "0" : "1");
+    } catch {
+      // Not remembered; it still toggles for this visit.
+    }
+  };
   const locked = guest !== undefined;
   const ask = () => notify("로그인하면 이용할 수 있어요. 미팅을 마친 뒤 로그인해주세요.");
   // Every button that leads somewhere else; a guest gets the notice instead.
@@ -344,17 +184,29 @@ export function Shell({ guest, children }: { guest?: string; children?: ReactNod
     (r) => !s.done.includes(r.id),
   ).length;
   return (
-    <div className="app">
+    <div className={collapsed ? "app sidebar-collapsed" : "app"}>
       <aside className={`sidebar ${menu ? "open" : ""}`}>
-        <button
-          className="brand"
-          aria-label="Flipside 홈"
-          onClick={act(() => go("overview"))}
-        >
-          <span className="brand-image">
-            <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
-          </span>
-        </button>
+        <div className="sidebar-head">
+          <button
+            className="brand"
+            aria-label="Flipside 홈"
+            onClick={act(() => go("overview"))}
+          >
+            <span className="brand-logo">
+              <img src="/brand/flipside-symbol.png" alt="" />
+              Flipside
+            </span>
+          </button>
+          <button
+            className="sidebar-toggle"
+            aria-label={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
+            aria-expanded={!collapsed}
+            title={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
+            onClick={toggleSidebar}
+          >
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+        </div>
         <nav aria-label="주 메뉴">
           {navigation.map((n) => (
             <button
@@ -377,9 +229,10 @@ export function Shell({ guest, children }: { guest?: string; children?: ReactNod
                       setMenu(false);
                     }
               }
+              title={collapsed ? n.label : undefined}
             >
               <n.icon size={19} />
-              <span>{n.label}</span>
+              <span className="nav-label">{n.label}</span>
               {locked ? (
                 n.id !== "meeting" && <Lock size={14} className="nav-lock" aria-label="로그인 필요" />
               ) : (
@@ -394,50 +247,16 @@ export function Shell({ guest, children }: { guest?: string; children?: ReactNod
           ))}
         </nav>
         <div className="sidebar-spacer" />
-        <div className="capture-card">
-          <div className="capture-art">
-            <span className="mic-object">
-              <Mic size={18} />
-            </span>
-            <div className="mini-wave">
-              {[12, 22, 32, 18, 27, 14, 23].map((h, i) => (
-                <i key={i} style={{ height: h }} />
-              ))}
-            </div>
-          </div>
-          <h3>대화가 자산이 되는 순간</h3>
-          <p>
-            흩어진 대화를 모아,
-            <br />
-            우리 팀의 관계로 기억해요.
-          </p>
-          <button onClick={act(() => open("record"))}>
-            <Mic size={15} />
-            대화 기록하기
-          </button>
-        </div>
         <button
           className={`sidebar-settings ${page === "settings" ? "active" : ""}`}
+          title={collapsed ? "설정" : undefined}
           onClick={act(() => {
             go("settings");
             setMenu(false);
           })}
         >
           <Settings size={18} />
-          설정 및 공유 관리
-        </button>
-        <button className="sidebar-help" onClick={act(() => open("help"))}>
-          <CircleHelp size={18} />
-          도움말 & 가이드
-          <ArrowUpRight size={14} />
-        </button>
-        <button className="profile" onClick={act(() => open("profile"))}>
-          <Avatar name={name} />
-          <span>
-            <strong>{name}</strong>
-            <small>{locked ? "비회원" : user!.company}</small>
-          </span>
-          <ChevronDown size={14} />
+          <span className="nav-label">설정</span>
         </button>
       </aside>
       {menu && (
@@ -500,16 +319,6 @@ export function Shell({ guest, children }: { guest?: string; children?: ReactNod
           </div>
         </header>
         <main key={page}>
-          {!locked && s.viewer === "team" && (
-            <div className="viewer-banner">
-              <ShieldCheck size={16} />
-              팀에 공유된 기록만 보는 중이에요.
-              <button onClick={() => update((s) => ({ ...s, viewer: "me" }))}>
-                내 보기로 돌아가기
-                <ArrowRight size={14} />
-              </button>
-            </div>
-          )}
           {children ? (
             children
           ) : page === "overview" ? (

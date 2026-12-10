@@ -1,30 +1,193 @@
+/* Meeting page: underline tabs over one list card of meetings. */
+.meeting-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 18px;
+  border-bottom: 1px solid #e3e8f0;
+}
+.meeting-tabs button {
+  margin-bottom: -1px;
+  padding: 12px 16px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b778a;
+}
+.meeting-tabs button.active {
+  color: var(--button-blue);
+  border-bottom-color: var(--button-blue);
+}
 .meeting-list {
   list-style: none;
   margin: 0;
-  padding: 0 21px 10px;
+  padding: 4px 24px;
 }
 .meeting-list li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
+  gap: 16px;
+  padding: 16px 0;
+}
+.meeting-list li + li {
   border-top: 1px solid var(--line);
 }
-.meeting-list li > div {
+.meeting-list-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--button-blue);
+  background: #eaf1ff;
+}
+.meeting-list li.picked {
+  margin: 0 -24px;
+  padding-left: 24px;
+  padding-right: 24px;
+  background: #f5f8ff;
+}
+.meeting-list-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  text-align: left;
+}
+.meeting-list-text {
   flex: 1;
   min-width: 0;
 }
 .meeting-list strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   color: #203650;
 }
 .meeting-list small {
-  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
   color: var(--muted);
 }
-
+.meeting-list-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 170px;
+  font-size: 14px;
+  color: #3f4b5e;
+}
+.meeting-list-when svg {
+  color: #7b8799;
+}
+/* List on the left, the picked meeting's briefing on the right. */
+/* Both cards keep one fixed height; the list shows four rows a page, each a quarter of it. */
+.meeting-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: 492px;
+  gap: 20px;
+}
+.meeting-layout > .card:first-child {
+  display: flex;
+  flex-direction: column;
+}
+.meeting-layout .meeting-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.meeting-layout .meeting-list li {
+  flex: 0 0 25%;
+}
+.meeting-brief {
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+.meeting-brief-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--button-blue);
+}
+.meeting-brief h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.meeting-brief-meta {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.meeting-brief-block {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.meeting-brief-block h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #52647c;
+}
+.meeting-brief-block p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #26364d;
+}
+.meeting-brief-block p + p {
+  margin-top: 6px;
+}
+.meeting-brief-block svg {
+  color: var(--button-blue);
+}
+.meeting-brief .btn {
+  justify-content: center;
+  margin-top: auto;
+}
+.meeting-pager {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+.meeting-pager button {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #52647c;
+}
+.meeting-pager button:hover {
+  background: #eef3fc;
+}
+.meeting-pager button.active {
+  color: #fff;
+  background: var(--button-blue);
+}
+@media (max-width: 1100px) {
+  .meeting-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 492px auto;
+  }
+}
+@media (max-width: 760px) {
+  .meeting-list-when {
+    display: none;
+  }
+}
 /* Discord-style call on soft charcoal: gray tiles, grouped icon dock, chat panel on the right. */
 .meeting-room {
   --m-panel: #26272c;

@@ -10,6 +10,7 @@ import {
   collectCalls,
   withBriefings,
   validateMeeting,
+  durationMinutes,
 } from "./model";
 test("new conversations drive memory and are excluded from the team view until shared", () => {
   let s = initialState();
@@ -121,4 +122,14 @@ test("people are shown by name and title and addressed naturally", async () => {
   assert.equal(honorific("윤하늘 이사"), "윤하늘 이사님");
   assert.equal(honorific("오지훈 본부장"), "오지훈 본부장님");
   assert.equal(honorific("김민준"), "김민준 님");
+});
+test("record durations in either stored format read as whole minutes", () => {
+  for (const [stored, shown] of [
+    ["32분 18초", "32분"],
+    ["24분 18초 · 샘플", "24분"],
+    ["12:34", "13분"],
+    ["00:20", "1분"],
+    ["5분", "5분"],
+  ])
+    assert.equal(durationMinutes(stored), shown, stored);
 });
