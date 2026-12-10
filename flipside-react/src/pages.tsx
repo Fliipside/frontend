@@ -234,12 +234,15 @@ export function RecordsPage() {
               {r.title}
             </button>
             <p className="muted">
-              {r.date.replaceAll("-", ". ")} · {r.duration}
+              {r.date.replaceAll("-", ". ")}
+              {r.duration && ` · ${r.duration}`}
             </p>
             <Wave />
             <div className="record-tags">
               <Badge>{r.kind}</Badge>
-              <Badge tone="purple">핵심 정보 6개</Badge>
+              <Badge tone="purple">
+                핵심 정보 {Object.values(r.fields).filter(Boolean).length}개
+              </Badge>
             </div>
             <div className="record-excerpt">{r.fields.promise}</div>
             <div className="record-card-bottom">
@@ -674,7 +677,8 @@ export function SettingsPage() {
                 return;
               }
               const next = collectCalls(s);
-              update(() => next);
+              // From the stored state, not the screen's view (which can hold server records).
+              update(collectCalls);
               notify(
                 `${next.records.length - s.records.length}건 수집 · 미선택 연락처 제외 · 중복 방지`,
               );

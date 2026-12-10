@@ -127,8 +127,12 @@ function Dashboard() {
                   <strong>{r.title}</strong>
                   <span className="overview-recent-meta">
                     {r.date.replaceAll("-", ".")} ({WEEKDAYS[new Date(`${r.date}T12:00`).getDay()]})
-                    <i>·</i>
-                    {durationMinutes(r.duration)}
+                    {r.duration && (
+                      <>
+                        <i>·</i>
+                        {durationMinutes(r.duration)}
+                      </>
+                    )}
                   </span>
                   <span className="overview-recent-tags">
                     <Badge tone="blue">{r.kind === "미팅" ? "고객 미팅" : "고객 통화"}</Badge>
