@@ -197,6 +197,12 @@ export function memberState(): State {
     contacts: [],
   };
 }
+// A record's length rounded to minutes. Records store it as "32분 18초" (ones saved in a browser
+// before 2026-12-10 may end in " · 샘플") or, from the account demo, "12:34"; under a minute reads as 1분.
+export function durationMinutes(duration: string) {
+  const m = duration.match(/(\d+)분(?:\s*(\d+)초)?/) ?? duration.match(/^(\d+):(\d+)$/);
+  return m ? `${Math.max(1, Math.round(+m[1] + +(m[2] ?? 0) / 60))}분` : duration;
+}
 export function visibleRecords(s: State, customer?: string) {
   return s.records.filter(
     (r) =>
@@ -263,7 +269,7 @@ export function answer(s: State, c: string, q: string) {
           : /필요|요구/.test(q)
             ? "need"
             : "promise";
-  return `최신 대화에 따르면 “${r.fields[key]}”입니다. ${key === "promise" ? `${r.dueDate}에 이 약속을 확인하며 다시 연락해보세요.` : ""}\n근거: ${r.title} · ${r.date} · ${key === "promise" ? "01:32" : key === "decision" ? "02:10" : key === "timing" || key === "signal" ? "00:47" : "00:28"}\n샘플 대화에 기반한 데모 답변입니다.`;
+  return `최신 대화에 따르면 “${r.fields[key]}”입니다. ${key === "promise" ? `${r.dueDate}에 이 약속을 확인하며 다시 연락해보세요.` : ""}\n근거: ${r.title} · ${r.date} · ${key === "promise" ? "01:32" : key === "decision" ? "02:10" : key === "timing" || key === "signal" ? "00:47" : "00:28"}`;
 }
 export function newRecord(
   s: State,
@@ -287,7 +293,7 @@ export function newRecord(
       title ||
       `${customer.name} ${scenario === "budget" ? "예산 확정" : "도입 범위 검토"} ${kind}`,
     date: s.clock.slice(0, 10),
-    duration: "24분 18초 · 샘플",
+    duration: "24분 18초",
     kind,
     scope,
     fields: fieldsFor(customer, scenario),

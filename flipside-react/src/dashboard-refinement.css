@@ -5,15 +5,7 @@
 .card-head h2 { color: var(--panel-ink); font-size: 17px; font-weight: 700; line-height: 1.5; }
 .card-head p { font-size: 13px; line-height: 1.6; color: var(--panel-copy); }
 .card-head select { min-height: 38px; border: 1px solid var(--panel-border); background: #fff; color: #425570; font-size: 13px; }
-.metrics, .customer-stats { gap: 20px; }
-.metric { padding: 22px 24px; }
-.metric-top { color: #52647c; font-weight: 500; }
-.metric-icon { width: 40px; height: 40px; border-radius: 12px; background: #f0f5fd; box-shadow: none; }
-.metric-data { margin-top: 16px; }
-.metric-data strong { font-size: 34px; font-weight: 700; letter-spacing: -1px; }
-.metric-bottom { margin-top: 16px; padding-top: 12px; border-top: 1px solid #edf1f6; color: #5a6b81; }
-.metric:hover { border-color: #a9c4eb; box-shadow: 0 4px 12px #27579d0b; }
-.dashboard-mid, .dashboard-bottom, .hero-layout { gap: 20px; }
+.customer-stats { gap: 20px; }
 .list-toolbar { padding: 20px 24px; gap: 16px; flex-wrap: wrap; background: #fff; }
 .list-toolbar.standalone { border: 1px solid var(--panel-border); border-radius: 13px; margin-bottom: 20px; }
 .list-toolbar .tabs, .page-tabs { padding: 4px; border: 1px solid #e6ebf2; border-radius: 10px; background: #f5f7fa; gap: 4px; }
@@ -42,9 +34,6 @@
 .table-footer { padding: 16px 24px; background: #fcfdff; color: #607089; }
 .record-card, .full-action { box-shadow: 0 2px 4px #1c304d04; }
 .record-title, .action-title { color: #243b5b; font-weight: 600; }
-.dashboard-customer-section { margin-top: 20px; }
-
-@media(max-width:900px) { .metric { padding:20px; } }
 @media(max-width:700px) {
-  .card-head { padding:19px 18px; } .metrics, .customer-stats { gap:12px; } .metric { padding:17px; } .metric-data strong { font-size:28px; } .metric-top { font-size:12px; } .metric-bottom { margin-top:12px; padding-top:10px; } .list-toolbar { padding:16px; } .list-toolbar > .button-row { width:100%; } .list-toolbar .input-search { flex:1; } .list-toolbar .input-search input { width:100%; min-width:0; } .list-toolbar .tabs { flex-wrap:wrap; } .table-footer { padding:16px; gap:12px; flex-wrap:wrap; }
+  .card-head { padding:19px 18px; } .customer-stats { gap:12px; } .list-toolbar { padding:16px; } .list-toolbar > .button-row { width:100%; } .list-toolbar .input-search { flex:1; } .list-toolbar .input-search input { width:100%; min-width:0; } .list-toolbar .tabs { flex-wrap:wrap; } .table-footer { padding:16px; gap:12px; flex-wrap:wrap; }
 }

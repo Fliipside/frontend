@@ -16,23 +16,6 @@
   background: var(--brand-base);
   color: #fff;
 }
-/* Symbol image plus live DM Sans text: the wordmark PNG's letters are DM Sans 800, so text matches it at a lighter weight. */
-.auth-logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: "DM Sans", sans-serif;
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  line-height: 1;
-}
-/* The symbol PNG has ~19% transparent padding on each side; negative margins trim it. */
-.auth-logo img {
-  width: 40px;
-  height: 40px;
-  margin: -6px -9px;
-}
 .auth-copy {
   max-width: 420px;
 }
