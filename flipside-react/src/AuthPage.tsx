@@ -76,8 +76,9 @@ export function Field({
 export function AuthBrand() {
   return (
     <aside className="auth-brand">
-      <span className="brand-image">
-        <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
+      <span className="auth-logo">
+        <img src="/brand/flipside-symbol.png" alt="" />
+        Flipside
       </span>
       <div className="auth-copy">
         <h2>

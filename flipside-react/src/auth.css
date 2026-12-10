@@ -16,16 +16,22 @@
   background: var(--brand-base);
   color: #fff;
 }
-/* Same white wordmark treatment as the sidebar (.brand-image in styles.css). */
-.auth-brand .brand-image {
-  position: relative;
-  display: block;
-  width: 198px;
-  height: 58px;
-  overflow: hidden;
-  flex-shrink: 0;
-  /* Scales the cropped wordmark as one unit; its offsets are tuned for 198x58. */
-  zoom: 0.68;
+/* Symbol image plus live DM Sans text: the wordmark PNG's letters are DM Sans 800, so text matches it at a lighter weight. */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+/* The symbol PNG has ~19% transparent padding on each side; negative margins trim it. */
+.auth-logo img {
+  width: 40px;
+  height: 40px;
+  margin: -6px -9px;
 }
 .auth-copy {
   max-width: 420px;
