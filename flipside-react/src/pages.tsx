@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Mic,
   Phone,
-  AudioLines,
   Users,
   Lock,
   Check,
@@ -17,7 +16,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
-  ShieldCheck,
   Download,
   Clock,
   RotateCcw,
@@ -42,7 +40,6 @@ import {
   CustomerTable,
   Empty,
   ActionRow,
-  Orb,
   Wave,
 } from "./ui";
 import ColumnPicker from "./ColumnPicker";
@@ -194,23 +191,6 @@ export function RecordsPage() {
           <Plus size={16} />새 대화 기록
         </button>
       </Head>
-      <section className="record-banner">
-        <div className="record-banner-icon">
-          <AudioLines size={34} />
-        </div>
-        <div>
-          <Badge>RELATIONSHIP MEMORY</Badge>
-          <h2>한 번의 대화, 여섯 가지 관계의 단서.</h2>
-          <p>요구사항부터 약속까지, AI가 정리한 대화의 핵심을 확인하세요.</p>
-        </div>
-        <div className="pipeline-mini">
-          <span>음성 전사</span>
-          <ArrowRight />
-          <span>화자 분리</span>
-          <ArrowRight />
-          <span>핵심 추출</span>
-        </div>
-      </section>
       <div className="list-toolbar standalone">
         <div className="tabs">
           {["전체", "미팅", "통화"].map((v) => (
@@ -319,19 +299,6 @@ export function ActionsPage() {
         title="다음 행동"
         sub="고객과 나눈 약속, 가장 좋은 순간에 이어가세요."
       />
-      <div className="action-hero">
-        <div>
-          <span className="eyebrow">AI NEXT ACTION</span>
-          <h2>
-            지금 이어가면 좋은 관계가
-            <br />
-            <b>{records.filter((r) => !s.done.includes(r.id)).length}건</b>{" "}
-            있어요.
-          </h2>
-          <p>추천 이유와 대화의 근거를 확인하고, 다음 일정을 확정하세요.</p>
-        </div>
-        <Orb small />
-      </div>
       <div className="tabs page-tabs">
         {["전체", "해야 할 일", "일정 확정", "완료"].map((v) => (
           <button
@@ -355,18 +322,14 @@ export function ActionsPage() {
   );
 }
 export function NetworkPage() {
-  const { s, open } = useStore();
+  const { s } = useStore();
   const [id, setId] = useState(s.customers[0]?.id || "");
   return (
     <>
       <Head
         title="관계도"
         sub="고객이 우리 팀과 얼마나 가까운지 보고, 누구를 통해 이어갈지 확인하세요."
-      >
-        <button className="btn primary" onClick={() => open("customer-add")}>
-          <Plus size={16} />고객 등록
-        </button>
-      </Head>
+      />
       <RelationshipUniverse selectedId={id} onSelect={setId} />
     </>
   );
@@ -377,7 +340,7 @@ export function ClockPanel() {
     <div className="clock-panel">
       <span>
         <Clock size={15} />
-        <b>시연 시간</b>
+        <b>현재 시각</b>
         {s.clock.replace("T", " · ")}
       </span>
       <div>
@@ -401,7 +364,7 @@ export function ClockPanel() {
             notify("미팅 30분 전 · 브리핑 준비 알림이 생성되었어요.");
           }}
         >
-          미팅 30분 전 시연
+          미팅 30분 전으로
         </button>
         <button
           onClick={() => {
@@ -466,7 +429,6 @@ export function CalendarPage() {
           미팅 등록
         </button>
       </Head>
-      <ClockPanel />
       <div className="calendar-layout">
         <section className="card calendar-panel">
           <CardHead
@@ -596,36 +558,6 @@ export function CalendarPage() {
               <Plus size={15} />이 날짜에 미팅 등록
             </button>
           </section>
-          <section className="prep-card">
-            <Sparkles size={28} />
-            <span className="eyebrow">MEETING PREP</span>
-            <h2>
-              좋은 대화는
-              <br />
-              준비에서부터.
-            </h2>
-            <p>
-              지난 대화와 아직 남은 약속,
-              <br />한 장의 브리핑으로 확인하세요.
-            </p>
-            <div>
-              <Check size={15} />
-              지난 대화의 핵심
-            </div>
-            <div>
-              <Check size={15} />
-              아직 남아 있는 약속
-            </div>
-            <button
-              disabled={!(dayEvents[0]?.customer || s.customers[0])}
-              onClick={() =>
-                open("briefing", dayEvents[0]?.customer || s.customers[0].id)
-              }
-            >
-              미팅 브리핑 열기
-              <ArrowUpRight size={16} />
-            </button>
-          </section>
         </aside>
       </div>
     </>
@@ -666,7 +598,7 @@ export function SettingsPage() {
           <CardHead title="수집과 공유" sub="나와 우리 팀의 기록 관리" />
           <div className="setting-row">
             <div>
-              <h3>보기 권한 시연</h3>
+              <h3>보기 권한</h3>
               <p>
                 {s.viewer === "me"
                   ? "내 기록 전체를 보고 있어요."
@@ -699,7 +631,7 @@ export function SettingsPage() {
           <div className="setting-row">
             <div>
               <h3>지정 연락처의 통화 가져오기</h3>
-              <p>선택한 {s.contacts.length}명만 수집 시연에 포함돼요.</p>
+              <p>선택한 {s.contacts.length}명의 통화만 가져와요.</p>
             </div>
             <Toggle
               label="지정 연락처 통화 수집"
@@ -749,20 +681,16 @@ export function SettingsPage() {
             }}
           >
             <Phone size={15} />
-            수신 통화 수집 시연
+            수신 통화 가져오기
           </button>
           <div className="setting-row">
             <div>
               <h3>내 목소리 프로필</h3>
-              <p>본인 목소리로 화자 구분을 시연해요.</p>
+              <p>본인 목소리로 대화 속 화자를 구분해요.</p>
             </div>
             <button className="btn small" onClick={() => open("voice")}>
-              {s.voice ? "등록됨 · 다시 보기" : "샘플 등록"}
+              {s.voice ? "등록됨 · 다시 보기" : "등록하기"}
             </button>
-          </div>
-          <div className="info-note">
-            <ShieldCheck size={18} />
-            기기 통화와 실제 팀 계정에 연결되지 않는 로컬 데모입니다.
           </div>
         </section>
         <section className="card settings-card">

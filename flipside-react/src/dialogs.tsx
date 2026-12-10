@@ -24,7 +24,6 @@ import {
   Network,
   Play,
   Square,
-  ShieldCheck,
   AudioLines,
   Pencil,
 } from "lucide-react";
@@ -80,7 +79,6 @@ const titles: Record<string, string> = {
   intro: "사내 소개 경로",
   person: "관계 연결 상세",
   profile: "내 프로필",
-  help: "Flipside 사용 가이드",
   handover: "AI 인수인계 요약",
 };
 export default function Dialogs() {
@@ -327,7 +325,6 @@ function Content() {
         <>
           <p className="dialog-description">
             내 목소리 프로필로 대화 속 화자를 구분해요.
-            <br />이 데모에서는 실제 녹음 대신 샘플 프로필을 사용합니다.
           </p>
           <div className="voice-visual">
             <span className="mic-object">
@@ -336,19 +333,19 @@ function Content() {
             <Wave />
           </div>
           <div className="info-note">
-            샘플 화자: 이지원 · 한국어 · {s.voice ? "등록 완료" : "미등록"}
+            등록 화자: 이지원 · 한국어 · {s.voice ? "등록 완료" : "미등록"}
           </div>
           <div className="dialog-footer">
             <button
               className="btn primary"
               onClick={() => {
                 update((s) => ({ ...s, voice: true }));
-                notify("샘플 음성 프로필을 등록했어요.");
+                notify("음성 프로필을 등록했어요.");
                 close();
               }}
             >
               <Check size={16} />
-              샘플 프로필 등록
+              프로필 등록
             </button>
           </div>
         </>
@@ -440,56 +437,12 @@ function Content() {
               관계 기억 {visibleRecords(s).length * 6}개
             </p>
           </div>
-          <div className="info-note">
-            <ShieldCheck size={18} />
-            예시 데이터로 구성된 데모입니다. 실제 계정 및 외부 시스템과 연결되어
-            있지 않습니다.
-          </div>
           <div className="dialog-footer">
             <button className="btn" onClick={signOut}>
               로그아웃
             </button>
           </div>
         </>
-      );
-    case "help":
-      return (
-        <div className="help-list">
-          {[
-            [
-              "01",
-              "대화를 기록하세요",
-              "미팅 녹음과 통화 가져오기로 샘플 대화를 생성하고, 화자와 6가지 핵심 정보를 확인하세요.",
-            ],
-            [
-              "02",
-              "관계를 기억하세요",
-              "고객 상세에서 관계 기억, 타임라인, 거래 이력을 확인하고 AI에게 질문하세요.",
-            ],
-            [
-              "03",
-              "다음 행동으로 연결하세요",
-              "추천 근거를 확인하고 일정을 확정하면 캘린더에서 후속 약속을 볼 수 있어요.",
-            ],
-            [
-              "04",
-              "우리 팀과 공유하세요",
-              "설정에서 기록별 공유 범위를 바꾸고 팀원 보기로 확인하세요.",
-            ],
-          ].map(([n, title, desc]) => (
-            <div className="brief-block" key={n}>
-              <span className="eyebrow">STEP {n}</span>
-              <h3>{title}</h3>
-              <p>{desc}</p>
-            </div>
-          ))}
-          <div className="info-note">
-            단축키 Ctrl / ⌘ + K: 통합 검색 · Esc: 상세 닫기
-            <br />
-            음성 인식·AI·파일 분석·계정 권한은 샘플 시연입니다. 변경은 현재
-            브라우저에 저장됩니다.
-          </div>
-        </div>
       );
     default:
       return null;
@@ -972,8 +925,6 @@ function RecordForm() {
     <>
       <p className="dialog-description">
         고객과의 대화가 우리 팀의 기억이 됩니다.
-        <br />
-        <small>실제 마이크를 사용하지 않는 샘플 녹음 시연입니다.</small>
       </p>
       <div className={`recording-visual ${running ? "active" : ""}`}>
         <span className="mic-object">
@@ -986,7 +937,7 @@ function RecordForm() {
         </strong>
         <span>
           {running
-            ? "데모 미팅 진행 중 · 종료하면 분석 결과를 만들어요"
+            ? "녹음 중 · 종료하면 분석 결과를 만들어요"
             : "대화를 기록할 준비가 되었어요"}
         </span>
       </div>
@@ -1015,7 +966,7 @@ function RecordForm() {
           onClick={() => (running ? finish() : setRunning(true))}
         >
           {running ? <Square size={14} /> : <Mic size={16} />}{" "}
-          {running ? "종료하고 분석하기" : "데모 녹음 시작"}
+          {running ? "종료하고 분석하기" : "녹음 시작"}
         </button>
       </div>
     </>
@@ -1054,15 +1005,13 @@ function UploadForm() {
     if (r) {
       update((s) => ({ ...s, records: [r, ...s.records] }));
       open("analysis", r.id);
-      notify("샘플 통화 분석을 완료했어요.");
+      notify("통화 분석을 완료했어요.");
     }
   }
   return (
     <>
       <p className="dialog-description">
-        파일 선택 후 샘플 전사·분석 결과를 확인해보세요.
-        <br />
-        파일 내용은 읽거나 서버에 전송하지 않습니다.
+        녹음 파일을 올리면 대화를 전사하고 핵심을 정리해요.
       </p>
       <label className="dropzone">
         <Upload size={28} />
@@ -1079,10 +1028,10 @@ function UploadForm() {
       </Field>
       <div className="dialog-footer">
         <button className="btn" onClick={() => submit(true)}>
-          샘플로 체험
+          예시 통화로 분석
         </button>
         <button className="btn primary" onClick={() => submit()}>
-          가져와서 데모 분석
+          가져와서 분석
           <ArrowRight size={15} />
         </button>
       </div>
@@ -1209,9 +1158,6 @@ function MeetingForm() {
           defaultValue="온라인 미팅"
         />
       </Field>
-      <p className="muted">
-        이 브라우저에 저장되며 외부 캘린더에는 전송되지 않습니다.
-      </p>
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -1477,7 +1423,7 @@ function Briefing({
       </div>
       <p className="muted">
         {s.viewer === "team" ? "팀에 공유된 기록" : "내가 볼 수 있는 기록"}{" "}
-        {visibleRecords(s, id).length}건 기준 · 샘플 요약
+        {visibleRecords(s, id).length}건 기준
       </p>
       <div className="brief-block">
         <span className="eyebrow">01 · RELATIONSHIP CONTEXT</span>
