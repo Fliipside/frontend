@@ -12,49 +12,130 @@
   gap: 48px;
   overflow: hidden;
   padding: 44px 52px;
-  background:
-    radial-gradient(ellipse at 100% 100%, #5b8cff66, transparent 60%),
-    linear-gradient(160deg, #3a6fd6, #2353b8 60%, #1b45a0);
+  /* The glow lives on ::before so it can drift; at rest this matches --brand-panel. */
+  background: var(--brand-base);
   color: #fff;
 }
-/* Same white wordmark treatment as the sidebar (.brand-image in styles.css). */
-.auth-brand .brand-image {
-  position: relative;
-  display: block;
-  width: 198px;
-  height: 58px;
-  overflow: hidden;
-  flex-shrink: 0;
+/* Symbol image plus live DM Sans text: the wordmark PNG's letters are DM Sans 800, so text matches it at a lighter weight. */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+/* The symbol PNG has ~19% transparent padding on each side; negative margins trim it. */
+.auth-logo img {
+  width: 40px;
+  height: 40px;
+  margin: -6px -9px;
+}
+.auth-copy {
+  max-width: 420px;
 }
 .auth-copy h2 {
-  margin: 0 0 26px;
+  margin: 0 0 28px;
   color: #fff;
-  font-size: 34px;
-  font-weight: 750;
-  line-height: 1.35;
-  letter-spacing: -0.8px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.6px;
 }
 .auth-copy ul {
-  display: grid;
-  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid #ffffff26;
 }
 .auth-copy li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  color: #dfe8ff;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #ffffff26;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e4ecff;
 }
 .auth-copy li svg {
   flex: none;
-  padding: 7px;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: #ffffff1f;
+  width: 18px;
+  height: 18px;
+  color: #ffffff;
+  opacity: 0.85;
+}
+/* Brand panel motion: the panel's own glow drifting slowly, staggered copy, and looping icons.
+   The global prefers-reduced-motion rule in styles.css turns all of it off. */
+.auth-brand::before {
+  content: "";
+  position: absolute;
+  /* Oversized so the drift never shows an edge; 91.7% puts the glow on the panel's corner like --brand-glow. */
+  inset: -10%;
+  background: radial-gradient(ellipse at 91.7% 91.7%, #5b8cff66, transparent 55%);
+  animation: brand-drift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.auth-brand > * {
+  position: relative;
+}
+.auth-copy h2,
+.auth-copy li {
+  animation: page-in 0.7s ease-out both;
+}
+.auth-copy li:nth-child(1) {
+  animation-delay: 0.25s;
+}
+.auth-copy li:nth-child(2) {
+  animation-delay: 0.4s;
+}
+.auth-copy li:nth-child(3) {
+  animation-delay: 0.55s;
+}
+.auth-copy li svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.auth-copy li:nth-child(1) svg path {
+  animation: wave 0.9s ease-in-out infinite alternate;
+}
+.auth-copy li:nth-child(1) svg path:nth-child(2n) {
+  animation-delay: -0.45s;
+}
+.auth-copy li:nth-child(1) svg path:nth-child(3n) {
+  animation-delay: -0.2s;
+}
+.auth-copy li:nth-child(2) svg path:first-child {
+  animation: brand-twinkle 2.4s ease-in-out infinite;
+}
+.auth-copy li:nth-child(2) svg path:not(:first-child) {
+  animation: brand-blink 2.4s ease-in-out infinite;
+}
+.auth-copy li:nth-child(3) svg rect {
+  animation: brand-blink 2.4s ease-in-out infinite;
+}
+.auth-copy li:nth-child(3) svg rect:nth-of-type(2) {
+  animation-delay: 0.8s;
+}
+.auth-copy li:nth-child(3) svg rect:nth-of-type(3) {
+  animation-delay: 1.6s;
+}
+@keyframes brand-drift {
+  to {
+    transform: translate(-6%, -8%);
+  }
+}
+@keyframes brand-twinkle {
+  50% {
+    transform: scale(0.82) rotate(-12deg);
+  }
+}
+@keyframes brand-blink {
+  50% {
+    opacity: 0.3;
+  }
 }
 .auth-main {
   display: grid;
@@ -64,12 +145,21 @@
 .auth-card {
   width: min(100%, 440px);
 }
+/* Login, find-ID and reset share one width; without it each card shrinks to its own content. */
+.auth-card-narrow {
+  width: 300px;
+  max-width: 100%;
+}
 .auth-card h1 {
   margin: 0;
   font-size: 30px;
   font-weight: 750;
   letter-spacing: -0.8px;
   color: #14365f;
+}
+/* Without a subtitle under it, the title keeps the gap the subtitle used to give. */
+.auth-card h1:not(:has(+ .auth-sub)) {
+  margin-bottom: 28px;
 }
 .auth-sub {
   margin: 8px 0 28px;
