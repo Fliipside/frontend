@@ -23,17 +23,11 @@ import "./auth.css";
 type Mode = "login" | "signup" | "find-id" | "reset";
 // This popup only closes; the other "all done" popups go on to the login form.
 const VERIFIED = "이메일 인증이 완료되었습니다";
-const copy: Record<Mode, [string, string]> = {
-  login: ["로그인", "팀의 관계 기억으로 돌아가요."],
-  signup: ["회원가입", "몇 가지만 입력하면 바로 시작할 수 있어요."],
-  "find-id": [
-    "아이디 찾기",
-    "가입할 때 적은 이름과 휴대폰 번호로 가입한 이메일을 찾아요.",
-  ],
-  reset: [
-    "비밀번호 찾기",
-    "가입한 이메일로 받은 인증번호로 새 비밀번호를 정해요.",
-  ],
+const titles: Record<Mode, string> = {
+  login: "로그인",
+  signup: "회원가입",
+  "find-id": "아이디 찾기",
+  reset: "비밀번호 찾기",
 };
 const empty: SignupForm = {
   name: "",
@@ -82,14 +76,15 @@ export function Field({
 export function AuthBrand() {
   return (
     <aside className="auth-brand">
-      <span className="brand-image">
-        <img src="/brand/flipside-wordmark-no-dot.png" alt="Flipside" />
+      <span className="brand-logo">
+        <img src="/brand/flipside-symbol.png" alt="" />
+        Flipside
       </span>
       <div className="auth-copy">
         <h2>
-          대화를 기억하고,
+          대화는 기억하고,
           <br />
-          관계의 다음을 연결해요
+          관계는 이어가요
         </h2>
         <ul>
           <li>
@@ -98,11 +93,11 @@ export function AuthBrand() {
           </li>
           <li>
             <Sparkles size={17} />
-            근거가 있는 다음 행동을 알맞은 때에 추천해요
+            지금 해야 할 일을 이유와 함께 추천해요
           </li>
           <li>
             <Network size={17} />
-            누구를 통해 고객에게 닿을지 관계도로 보여줘요
+            누구를 거치면 고객을 만날 수 있는지 보여줘요
           </li>
         </ul>
       </div>
@@ -263,9 +258,14 @@ export default function AuthPage() {
       )}
       <AuthBrand />
       <main className="auth-main">
-        <form className="auth-card" onSubmit={submit} noValidate>
-          <h1>{copy[mode][0]}</h1>
-          <p className="auth-sub">{copy[mode][1]}</p>
+        <form
+          className={
+            mode === "signup" ? "auth-card" : "auth-card auth-card-narrow"
+          }
+          onSubmit={submit}
+          noValidate
+        >
+          <h1>{titles[mode]}</h1>
           {found.length > 0 && (
             <div className="auth-found" role="status">
               <p>입력한 정보와 일치하는 아이디예요.</p>
@@ -281,7 +281,8 @@ export default function AuthPage() {
             </div>
           )}
           {(mode === "signup" || (mode === "find-id" && !found.length)) && (
-            <div className="auth-row">
+            // Signup keeps two fields per row; find-ID stacks name over phone.
+            <div className={mode === "signup" ? "auth-row" : undefined}>
               <Field
                 id="name"
                 label="이름"
@@ -353,9 +354,15 @@ export default function AuthPage() {
                 )}
               </Field>
               <p className="auth-hint">
-                {mode === "signup"
-                  ? "메일이 오지 않으면 스팸함을 확인해주세요."
-                  : "가입된 이메일이라면 인증번호가 도착해요. 오지 않으면 스팸함을 확인해주세요."}
+                {mode === "signup" ? (
+                  "메일이 오지 않으면 스팸함을 확인해주세요."
+                ) : (
+                  <>
+                    가입된 이메일이라면 인증번호가 도착해요.
+                    <br />
+                    오지 않으면 스팸함을 확인해주세요.
+                  </>
+                )}
               </p>
             </>
           )}

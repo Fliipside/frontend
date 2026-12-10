@@ -90,7 +90,11 @@ export default function JoinPage() {
     <div className="auth">
       <AuthBrand />
       <main className="auth-main">
-        <form className="auth-card" onSubmit={submit} noValidate>
+        <form
+          className="auth-card auth-card-narrow"
+          onSubmit={submit}
+          noValidate
+        >
           <h1>화상 미팅 참여</h1>
           <p className="auth-sub">
             {user

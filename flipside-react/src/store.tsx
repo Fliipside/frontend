@@ -15,6 +15,7 @@ import {
 } from "./auth";
 import { applyAccountDemo } from "./accountDemo";
 import { fromServer, listCustomers } from "./customerApi";
+import { loadServerMemory, loadTeamData, type ServerMemory, type TeamData } from "./serverData";
 export type Modal = { type: string; id?: string; tab?: string };
 type Store = {
   s: State;
@@ -72,6 +73,33 @@ function load(user: User | null) {
     return start;
   }
 }
+// What the screens see for a member: the stored state plus the server's conversations (ones the demo
+// file already has are left as they are), and in the team view what teammates shared. Writes still
+// go to the stored state only, so none of this is saved in the browser.
+// shortcut: a promise the server marks kept stays "done" even if unticked here; add a done override
+// once the server takes changes to promises.
+export function withServer(s: State, server: { memory?: ServerMemory; team?: TeamData }): State {
+  let view = s;
+  if (server.memory) {
+    const records = new Set(s.records.map((r) => r.id)),
+      meetings = new Set(s.meetings.map((m) => m.id));
+    view = {
+      ...view,
+      records: [...s.records, ...server.memory.records.filter((r) => !records.has(r.id))],
+      meetings: [...s.meetings, ...server.memory.meetings.filter((m) => !meetings.has(m.id))],
+      done: [...new Set([...s.done, ...server.memory.done])],
+    };
+  }
+  if (server.team && s.viewer === "team") {
+    const customers = new Set(view.customers.map((c) => c.id));
+    view = {
+      ...view,
+      records: [...view.records, ...server.team.records],
+      customers: [...view.customers, ...server.team.customers.filter((c) => !customers.has(c.id))],
+    };
+  }
+  return view;
+}
 export function Provider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(loadSession),
     [s, setS] = useState<State>(() => load(loadSession())),
@@ -79,6 +107,9 @@ export function Provider({ children }: { children: ReactNode }) {
     [toast, notify] = useState(""),
     [page, setPage] = useState(getPage);
   const member = isMember(user);
+  // A member's conversations kept on the server, and what teammates shared. Not cached in the
+  // browser: they are read again at each sign-in and merged into what the screens see (`view`).
+  const [server, setServer] = useState<{ memory?: ServerMemory; team?: TeamData }>({});
   useEffect(() => {
     try {
       // Server data is not cached in the browser; the rest (calendar, settings, …) is, per account.
@@ -90,18 +121,23 @@ export function Provider({ children }: { children: ReactNode }) {
   }, [s, user, member]);
   // A member's customers, loaded from the server each time they sign in or open the app.
   useEffect(() => {
+    setServer({});
     if (!member) return;
     let current = true;
+    loadTeamData().then((team) => current && setServer((x) => ({ ...x, team })));
     listCustomers().then((r) => {
       if (!current) return;
-      if (r.success)
+      if (r.success) {
+        loadServerMemory(r.data.customers.map(fromServer), user!.name).then(
+          (memory) => current && setServer((x) => ({ ...x, memory })),
+        );
         setS((prev) => {
           // Customers added while this list was on its way stay, whether or not the list already has them.
           const listed = r.data.customers.map(fromServer);
           const ids = new Set(listed.map((c) => c.id));
           return applyAccountDemo({ ...prev, customers: [...listed, ...prev.customers.filter((c) => !ids.has(c.id))] }, listed);
         });
-      else if (r.code === "UNAUTHORIZED" || r.code === "INACTIVE_USER") {
+      } else if (r.code === "UNAUTHORIZED" || r.code === "INACTIVE_USER") {
         saveSession(null);
         setUser(null);
         setS(load(null));
@@ -163,7 +199,7 @@ export function Provider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider
       value={{
-        s,
+        s: member ? withServer(s, server) : s,
         update,
         modal,
         open: (type, id, tab) => setModal({ type, id, tab }),

@@ -91,7 +91,7 @@ export function dealFromServer(d: ServerDeal): History {
 //   account unchanged            → the answer as it is
 //   changed, a save that worked  → "saved to the previous account", so nobody repeats it (an import, say)
 //   changed, anything else       → ACCOUNT_CHANGED (a read, or a failed save; never an old "expired")
-async function asMember<T>(path: string, body?: unknown, method?: string): Promise<Reply<T>> {
+export async function asMember<T>(path: string, body?: unknown, method?: string): Promise<Reply<T>> {
   const who = authToken();
   const r = await call<T>(path, body, who ?? undefined, method);
   if (authToken() === who) return r;
