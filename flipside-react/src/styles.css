@@ -15,6 +15,10 @@
   --button-blue: #2d63c8;
   --button-blue-deep: #2658b4;
   --button-blue-hover: #214d9e;
+  /* Shared by the login brand panel and the app sidebar. */
+  --brand-glow: radial-gradient(ellipse at 100% 100%, #5b8cff66, transparent 60%);
+  --brand-base: linear-gradient(160deg, var(--button-blue), #2353b8 60%, #1b45a0);
+  --brand-panel: var(--brand-glow), var(--brand-base);
 }
 * {
   box-sizing: border-box;
@@ -4467,10 +4471,10 @@ td {
   width: 246px;
   overflow-y: auto;
   padding-top: 24px;
-  background: #315fba;
+  background: var(--brand-panel);
   color: #fff;
   border-right-color: #2853aa;
-  scrollbar-color: #89a8e1 #315fba;
+  scrollbar-color: #89a8e1 transparent;
 }
 .sidebar nav > button,
 .sidebar .sidebar-settings,
