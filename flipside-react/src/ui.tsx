@@ -154,14 +154,17 @@ export function ActionRow({
         </div>
         {full && (
           <>
-            <blockquote>
-              “{evidence.text}”
-              <small>
-                {r.date} {r.kind} · {evidence.time}
-              </small>
-            </blockquote>
+            {evidence && (
+              <blockquote>
+                “{evidence.text}”
+                <small>
+                  {r.date} {r.kind} · {evidence.time}
+                </small>
+              </blockquote>
+            )}
             <p className="muted">
-              {r.fields.signal}. {r.dueDate}에 후속 연락을 추천해요.
+              {r.fields.signal && `${r.fields.signal}. `}
+              {r.dueDate}에 후속 연락을 추천해요.
             </p>
             <div className="button-row">
               <button className="btn" onClick={() => open("evidence", r.id)}>

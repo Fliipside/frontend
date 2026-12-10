@@ -201,16 +201,19 @@ function Content() {
         <>
           <Badge>AI NEXT ACTION</Badge>
           <h3 className="dialog-subtitle">{r.actionTitle ?? r.fields.promise}</h3>
-          <div className="transcript-row">
-            <span>
-              {evidence.speaker} · {r.date} · {evidence.time}
-            </span>
-            <p>“{evidence.text}”</p>
-          </div>
+          {evidence && (
+            <div className="transcript-row">
+              <span>
+                {evidence.speaker} · {r.date} · {evidence.time}
+              </span>
+              <p>“{evidence.text}”</p>
+            </div>
+          )}
           <div className="info-note">
             <Sparkles size={18} />
             <div>
-              {r.fields.signal}. {r.dueDate}에 후속 연락을 추천해요.
+              {r.fields.signal && `${r.fields.signal}. `}
+              {r.dueDate}에 후속 연락을 추천해요.
             </div>
           </div>
           <div className="dialog-footer">
@@ -246,7 +249,8 @@ function Content() {
             <div>
               <h3>{m.title}</h3>
               <p>
-                {m.date} · {m.start} — {m.end}
+                {m.date} · {m.start}
+                {m.end && ` — ${m.end}`}
               </p>
             </div>
           </div>
@@ -753,6 +757,8 @@ function Analysis({ id }: { id: string }) {
   const r = visibleRecords(s).find((r) => r.id === id);
   const [position, setPosition] = useState("00:12");
   if (!r) return <Empty>현재 보기에서 접근할 수 없는 기록이에요.</Empty>;
+  const lines = transcript(r);
+  const facts = Object.entries(labels).filter(([key]) => r.fields[key as keyof Fields]);
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (s.viewer !== "me") return;
@@ -777,7 +783,8 @@ function Analysis({ id }: { id: string }) {
     <>
       <h3 className="dialog-subtitle">{r.title}</h3>
       <p className="muted">
-        {r.date} · {r.duration}
+        {r.date}
+        {r.duration && ` · ${r.duration}`}
       </p>
       <div className="analysis-pipeline">
         {["음성 전사", "화자 분리", "핵심 정보 추출", "관계 반영"].map(
@@ -796,7 +803,8 @@ function Analysis({ id }: { id: string }) {
           {r.confirmed ? "화자 연결 확인됨" : "화자 연결 확인 필요"}
         </Badge>
       </div>
-      {transcript(r).map((t, i) => (
+      {!lines.length && <p className="muted">이 기록에는 대화 전문이 없어요.</p>}
+      {lines.map((t, i) => (
         <div
           className={`transcript-row ${position === t.time ? "highlight" : ""}`}
           key={t.time}
@@ -848,19 +856,23 @@ function Analysis({ id }: { id: string }) {
           </button>
         </form>
       )}
-      <h3 className="section-label">AI가 기억한 6가지 핵심</h3>
+      <h3 className="section-label">AI가 기억한 {facts.length}가지 핵심</h3>
       <div className="memory-grid">
-        {Object.entries(labels).map(([key, label]) => (
+        {facts.map(([key, label]) => (
           <div className="memory-block" key={key}>
             <span>
-              {label} ·{" "}
-              {key === "promise"
-                ? "01:32"
-                : key === "decision"
-                  ? "02:10"
-                  : key === "timing" || key === "signal"
-                    ? "00:47"
-                    : "00:28"}
+              {label}
+              {/* Where in the transcript; a record kept as facts only (from the server) has none. */}
+              {lines.length > 0 &&
+                ` · ${
+                  key === "promise"
+                    ? "01:32"
+                    : key === "decision"
+                      ? "02:10"
+                      : key === "timing" || key === "signal"
+                        ? "00:47"
+                        : "00:28"
+                }`}
             </span>
             <p>{r.fields[key as keyof Fields]}</p>
           </div>

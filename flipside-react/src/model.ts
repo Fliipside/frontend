@@ -9,6 +9,8 @@ export type Customer = (typeof seedCustomers)[number] & {
   email?: string;
   // Spreadsheet columns with no field of ours, kept by their column name.
   extra?: Record<string, string>;
+  // A teammate's customer, known only from a conversation they shared; shown in the team view.
+  teammates?: boolean;
 };
 export type Fields = {
   need: string;
@@ -252,6 +254,8 @@ export function transcript(r: RecordItem) {
     },
   ];
 }
+// The line a recommendation rests on; undefined when the record has no transcript (server facts only),
+// which the screens check for.
 export function recommendationEvidence(r: RecordItem) {
   return r.actionEvidence ?? transcript(r)[3];
 }
